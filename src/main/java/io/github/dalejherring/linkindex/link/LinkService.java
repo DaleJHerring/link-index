@@ -12,7 +12,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** Business rules for links. Who may call what is decided in SecurityConfig; this class trusts its caller. */
@@ -33,11 +35,13 @@ public class LinkService {
 
     private final LinkRepository links;
     private final CollectionRepository collections;
+    private final LinkReview review;
     private final Clock clock;
 
-    public LinkService(LinkRepository links, CollectionRepository collections, Clock clock) {
+    public LinkService(LinkRepository links, CollectionRepository collections, LinkReview review, Clock clock) {
         this.links = links;
         this.collections = collections;
+        this.review = review;
         this.clock = clock;
     }
 
@@ -64,12 +68,15 @@ public class LinkService {
             found = found.filter(l -> l.getCollection().equals(collection.trim()));
         }
         List<Link> items = found.sorted(order).toList();
+        Set<String> known = review.knownChannels(links.findByStatus(LinkStatus.APPROVED));
+        items.forEach(l -> l.setFlags(review.flags(l, known)));
         return new LinkPage(items, items.size());
     }
 
     /**
-     * Adds a link. The owner's links go live straight away. A visitor's link is always a pending
-     * suggestion that isn't featured, whatever the request says.
+     * Adds a link. The owner's links go live straight away, unless the title looks like a
+     * compilation, reaction or re-upload: then the owner has to confirm. A visitor's link is always
+     * a pending suggestion that isn't featured, whatever the request says.
      */
     public Link create(LinkRequest req, boolean owner) {
         if (req.title() == null || req.title().isBlank()) throw ApiException.badRequest("Give the video a title.");
@@ -82,12 +89,17 @@ public class LinkService {
         Link l = new Link(Ids.next("l"), video, req.title().trim(), status, Instant.now(clock));
         apply(l, req);
         if (!owner) l.setFeatured(false);
-        return links.save(l);
+        if (l.getStatus() == LinkStatus.APPROVED) requireConfirmedIfFlagged(l, req, true);
+        return withFlags(links.save(l));
     }
 
-    /** Owner-only: changes the fields that were sent and leaves the rest alone. */
+    /**
+     * Owner-only: changes the fields that were sent and leaves the rest alone. Approving a flagged
+     * link (see LinkReview) needs "confirm": true.
+     */
     public Link update(String id, LinkRequest req) {
         Link l = find(id);
+        LinkStatus before = l.getStatus();
         if (req.url() != null) {
             VideoUrl video = VideoUrl.parse(req.url());
             requireNew(video, l.getId());
@@ -99,7 +111,10 @@ public class LinkService {
         }
         if (req.status() != null) l.setStatus(LinkStatus.parse(req.status()));
         apply(l, req);
-        return l;
+        if (l.getStatus() == LinkStatus.APPROVED && before != LinkStatus.APPROVED) {
+            requireConfirmedIfFlagged(l, req, false);
+        }
+        return withFlags(l);
     }
 
     public void delete(String id) {
@@ -125,6 +140,33 @@ public class LinkService {
                 .map(e -> new TagCount(e.getKey(), e.getValue()))
                 .sorted(Comparator.comparingLong(TagCount::count).reversed().thenComparing(TagCount::tag))
                 .toList();
+    }
+
+    /**
+     * Stops a flagged link from going live until the owner confirms it.
+     * contentOnly: check only the title and description (used when the owner adds a link directly).
+     */
+    private void requireConfirmedIfFlagged(Link l, LinkRequest req, boolean contentOnly) {
+        if (req.confirmed()) return;
+        List<ReviewFlag> blocking = review.flags(l, knownChannelsExcept(l.getId())).stream()
+                .filter(f -> !contentOnly || f.aboutContent())
+                .toList();
+        if (blocking.isEmpty()) return;
+        String reasons = blocking.stream().map(ReviewFlag::label).collect(Collectors.joining(". "));
+        throw ApiException.needsConfirmation(
+                reasons + ". Approve it only if it comes from the creator's or rights holder's own channel.");
+    }
+
+    /** Channels of approved links other than this one; a link can't vouch for its own channel. */
+    private Set<String> knownChannelsExcept(String id) {
+        return review.knownChannels(links.findByStatus(LinkStatus.APPROVED).stream()
+                .filter(other -> !other.getId().equals(id))
+                .toList());
+    }
+
+    private Link withFlags(Link l) {
+        l.setFlags(review.flags(l, review.knownChannels(links.findByStatus(LinkStatus.APPROVED))));
+        return l;
     }
 
     /** The optional fields shared by create and update. */

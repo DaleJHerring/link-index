@@ -100,6 +100,7 @@ function normLink(d, id) {
     watchOrder: normOrder(d.watchOrder),
     seriesStatus: SERIES_STATUS[d.seriesStatus] ? d.seriesStatus : '',
     note: String(d.note || '').trim().slice(0, NOTE_MAX),
+    flags: arr(d.flags).map(String).filter(f => FLAGS[f]),
     clicks: Math.max(0, parseInt(d.clicks, 10) || 0),
     createdAt: String(d.createdAt || '')
   };
@@ -109,6 +110,31 @@ const SERIES_STATUS = { ongoing: 'Ongoing', complete: 'Complete', hiatus: 'On hi
 const NOTE_MAX = 500;
 function normOrder(v) { const n = parseInt(v, 10); return Number.isFinite(n) && n > 0 && n < 10000 ? n : 0; }
 const curated = l => !!(l.note && l.seriesStatus);
+/* review flags: links that may not come from the creator's own channel (same rules as LinkReview.java) */
+const FLAGS = {
+  compilation: 'Looks like a compilation',
+  reaction: 'Looks like a reaction or commentary video',
+  reupload: 'Looks like a re-upload',
+  'no-channel': 'No channel given: check who uploaded it',
+  'new-channel': "Channel isn't on the index yet: check it's the creator's own"
+};
+const RX_COMPILATION = /\b(compilations?|supercut|marathon|full series|complete series|full playlist|all (?:the )?(?:episodes|parts|tapes|videos)|every (?:episode|tape|part)|in order|top \d+|\d+ (?:scariest|creepiest|best|most))\b/i;
+const RX_REACTION = /\b(reacts?|reacting|reactions?|first time watching|explained|explaining|analysis|theory|theories|breakdown|review(?:s|ing)?|commentary)\b/i;
+const RX_REUPLOAD = /\b(re-?uploade?d?|reup|mirror(?:ed)?|not mine|i (?:do not|don'?t) own|no copyright infringement|all rights (?:go|belong) to|credits? (?:to|goes to)|fan[- ]?(?:edit|made|upload)|slowed|reversed)\b/i;
+function reviewFlags(l, approvedList) {
+  const out = [];
+  const text = [l.title, l.description, l.author].join(' ');
+  const channel = String(l.author || '').trim().toLowerCase();
+  if (RX_COMPILATION.test(text)) out.push('compilation');
+  if (RX_REACTION.test(text) || channel.includes('react')) out.push('reaction');
+  if (RX_REUPLOAD.test(text)) out.push('reupload');
+  if (!channel) out.push('no-channel');
+  else if (!approvedList.some(x => x.id !== l.id && String(x.author || '').trim().toLowerCase() === channel)) out.push('new-channel');
+  return out;
+}
+/* the server works flags out on the Spring Boot backend; the browser does it for the other stores */
+function flagsOf(l) { return store && store.kind === 'rest' ? l.flags : reviewFlags(l, data.links.filter(x => x.status === 'approved')); }
+const flagText = codes => codes.map(c => FLAGS[c]).join('. ') + '.';
 function normCol(d, id) {
   d = d || {};
   return { id: String(id ?? d.id ?? ''), name: String(d.name || ''), description: String(d.description || ''), order: Number.isFinite(+d.order) ? +d.order : 0 };
@@ -197,10 +223,11 @@ function RestStore() {
     if (method !== 'GET') { const t = xsrfToken(); if (t) opt.headers['X-XSRF-TOKEN'] = t; }
     const r = await fetch(path, opt);
     if (!r.ok) {
-      let msg = '';
-      try { const j = await r.json(); msg = j.message || j.error || ''; } catch { /* no body */ }
+      let msg = '', code = '';
+      try { const j = await r.json(); msg = j.message || j.error || ''; code = j.error || ''; } catch { /* no body */ }
       const e = new Error(msg || 'The server answered ' + r.status + '.');
       e.status = r.status;
+      e.code = code;
       throw e;
     }
     if (r.status === 204) return null;
@@ -236,13 +263,15 @@ function RestStore() {
       try { await api('POST', '/api/auth/logout'); }
       finally { store.owner = false; st.links = st.links.filter(l => l.status === 'approved'); push(); }
     },
-    async addLink(f, pending) {
-      const l = normLink(await api('POST', '/api/links', { ...f, status: pending ? 'pending' : 'approved', featured: pending ? false : !!f.featured }));
+    async addLink(f, pending, confirm) {
+      const body = { ...f, status: pending ? 'pending' : 'approved', featured: pending ? false : !!f.featured };
+      if (confirm) body.confirm = true;
+      const l = normLink(await api('POST', '/api/links', body));
       put(l); push(); return l;
     },
     async updateLink(l, patch) { put(normLink(await api('PATCH', '/api/links/' + encodeURIComponent(l.id), normPatch(patch)))); push(); },
     async deleteLink(l) { await api('DELETE', '/api/links/' + encodeURIComponent(l.id)); st.links = st.links.filter(x => x.id !== l.id); push(); },
-    async approve(l) { return this.updateLink(l, { status: 'approved' }); },
+    async approve(l, confirm) { return this.updateLink(l, confirm ? { status: 'approved', confirm: true } : { status: 'approved' }); },
     async reject(l) { return this.updateLink(l, { status: 'rejected' }); },
     async click(l) {
       const r = await api('POST', '/api/links/' + encodeURIComponent(l.id) + '/click');
@@ -643,6 +672,9 @@ function ask(title, body, okLabel) {
     d.showModal();
   });
 }
+/* a flagged link goes live only after the owner says it comes from the creator's own channel */
+const OWN_CHANNEL_ONLY = 'Approve it only if it comes from the creator\'s or rights holder\'s own channel.';
+function askToConfirm(text) { return ask('Is this from the creator\'s own channel?', text, 'Approve anyway'); }
 let toastTimer = 0, toastUndo = null;
 function toast(text, undo) {
   const t = $('#toast');
@@ -837,7 +869,11 @@ async function submitForm(form) {
       closeDialog();
       toast(Object.keys(patch).length ? 'Changes saved.' : 'No changes to save.');
     } else {
-      await store.addLink(fields, !ui.edit);
+      try { await store.addLink(fields, !ui.edit); }
+      catch (err) {
+        if (err.code !== 'needs_confirmation' || !await askToConfirm(err.message)) throw err;
+        await store.addLink(fields, !ui.edit, true);
+      }
       closeDialog();
       toast(ui.edit ? 'Link added.' : 'Suggestion sent. It appears once the owner approves it.');
     }
@@ -860,6 +896,7 @@ function pendingView() {
         <p class="by">${esc([l.author, colName(l.collection)].filter(Boolean).join(', ') || hostOf(l.url))}</p>
         ${l.tags.length ? `<p class="by">${l.tags.map(t => '#' + esc(t)).join(' ')}</p>` : ''}
         <p class="src">${esc(l.url)}</p>
+        ${flagsOf(l).length ? `<ul class="flags" aria-label="Check before approving">${flagsOf(l).map(f => `<li>${esc(FLAGS[f])}</li>`).join('')}</ul>` : ''}
         <div class="acts"><button class="btn primary sm" type="button" data-act="approve" data-id="${esc(l.id)}" data-key="ap:${esc(l.id)}">Approve</button><button class="btn sm" type="button" data-act="reject" data-id="${esc(l.id)}" data-key="rj:${esc(l.id)}">Reject</button></div>
       </div></li>`).join('')}</ul>` : '<p class="lead">No suggestions are waiting. New ones from visitors land here.</p>'}
     <p class="msg" id="p-msg" role="status"></p>`;
@@ -1138,12 +1175,26 @@ async function onClick(e) {
       catch (err) { toast(errText(err)); }
       finally { if (t.isConnected) t.disabled = false; }
       break;
-    case 'approve': case 'reject':
+    case 'approve': case 'reject': {
       if (!l) break;
+      let confirm = false;
+      const flags = act === 'approve' ? flagsOf(l) : [];
+      if (flags.length) {
+        if (!await askToConfirm(flagText(flags) + ' ' + OWN_CHANNEL_ONLY)) break;
+        confirm = true;
+      }
       t.disabled = true;
-      try { await store[act](l); setMsg('p-msg', `${act === 'approve' ? 'Approved' : 'Rejected'} “${l.title}”.`, true); }
-      catch (err) { setMsg('p-msg', errText(err)); if (t.isConnected) t.disabled = false; }
+      try {
+        try { await store[act](l, confirm); }
+        catch (err) {
+          // the server found a flag the browser didn't: ask, then send it again confirmed
+          if (err.code !== 'needs_confirmation' || !await askToConfirm(err.message)) throw err;
+          await store[act](l, true);
+        }
+        setMsg('p-msg', `${act === 'approve' ? 'Approved' : 'Rejected'} “${l.title}”.`, true);
+      } catch (err) { setMsg('p-msg', errText(err)); if (t.isConnected) t.disabled = false; }
       break;
+    }
     case 'play': if (l) playHere(l); break;
     case 'copy': {
       if (!l) break;

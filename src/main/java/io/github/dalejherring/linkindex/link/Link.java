@@ -9,10 +9,13 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 /** One video link on the index, with the curation fields that make each page original content. */
 @Entity
@@ -78,6 +81,10 @@ public class Link {
     @Column(nullable = false, length = 500)
     private String note = "";
 
+    /** Review flags worked out when the link is read (see LinkReview); never stored. */
+    @Transient
+    private Set<ReviewFlag> flags = EnumSet.noneOf(ReviewFlag.class);
+
     protected Link() {
         // for JPA
     }
@@ -116,6 +123,9 @@ public class Link {
     public int getWatchOrder() { return watchOrder; }
     public String getSeriesStatus() { return seriesStatus; }
     public String getNote() { return note; }
+    public Set<ReviewFlag> getFlags() { return flags; }
+
+    public void setFlags(Set<ReviewFlag> flags) { this.flags = flags.isEmpty() ? EnumSet.noneOf(ReviewFlag.class) : EnumSet.copyOf(flags); }
 
     public void setTitle(String title) { this.title = title; }
     public void setAuthor(String author) { this.author = author; }

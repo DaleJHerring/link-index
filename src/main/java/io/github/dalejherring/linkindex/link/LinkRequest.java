@@ -47,6 +47,12 @@ public record LinkRequest(
         String seriesStatus,
 
         @Size(max = 500, message = "Keep the note under 500 characters.")
-        String note
+        String note,
+
+        /** The owner confirms a flagged link comes from the creator's own channel (see LinkReview). */
+        Boolean confirm
 ) {
+    public boolean confirmed() {
+        return Boolean.TRUE.equals(confirm);
+    }
 }

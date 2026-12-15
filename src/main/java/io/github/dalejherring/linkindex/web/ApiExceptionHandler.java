@@ -18,7 +18,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ApiError> api(ApiException e) {
-        return body(e.getStatus(), e.getMessage());
+        return ResponseEntity.status(e.getStatus()).body(new ApiError(e.getCode(), e.getMessage()));
     }
 
     @ExceptionHandler(VideoUrl.InvalidVideoUrlException.class)

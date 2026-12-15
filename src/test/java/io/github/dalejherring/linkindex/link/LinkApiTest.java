@@ -157,12 +157,52 @@ class LinkApiTest extends ApiTestSupport {
     }
 
     @Test
-    void ownerApprovesAPendingSuggestion() throws Exception {
-        String id = addLink(Map.of("url", LOCAL58, "title", "Contingency", "status", "pending")).get("id").asText();
+    void aSuggestionFromAChannelAlreadyOnTheIndexApprovesInOneStep() throws Exception {
+        addLink(Map.of("url", GEMINI, "title", "World's Weirdest Animals", "author", "LOCAL58TV"));
+        String id = addLink(Map.of("url", LOCAL58, "title", "Contingency", "author", "LOCAL58TV", "status", "pending"))
+                .get("id").asText();
         mvc.perform(get("/api/links").with(owner()).param("status", "pending"))
-                .andExpect(jsonPath("$.total").value(1));
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].flags", hasSize(0)));
         assertThat(patchAsOwner(id, Map.of("status", "approved")).get("status").asText()).isEqualTo("approved");
-        mvc.perform(get("/api/links")).andExpect(jsonPath("$.total").value(1));
+        mvc.perform(get("/api/links")).andExpect(jsonPath("$.total").value(2));
+    }
+
+    @Test
+    void aFlaggedSuggestionNeedsTheOwnerToConfirm() throws Exception {
+        String id = addLink(Map.of("url", LOCAL58, "title", "LOCAL58 Contingency REACTION", "author", "TapeFan",
+                "status", "pending")).get("id").asText();
+        mvc.perform(get("/api/links").with(owner()).param("status", "pending"))
+                .andExpect(jsonPath("$.items[0].flags[0]").value("reaction"))
+                .andExpect(jsonPath("$.items[0].flags[1]").value("new-channel"));
+
+        mvc.perform(patch("/api/links/" + id).with(owner()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(body(Map.of("status", "approved"))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("needs_confirmation"))
+                .andExpect(jsonPath("$.message").value(containsString("reaction")));
+        mvc.perform(get("/api/links")).andExpect(jsonPath("$.total").value(0));
+
+        JsonNode l = patchAsOwner(id, Map.of("status", "approved", "confirm", true));
+        assertThat(l.get("status").asText()).isEqualTo("approved");
+    }
+
+    @Test
+    void theOwnerConfirmsBeforeAddingAReuploadDirectly() throws Exception {
+        mvc.perform(post("/api/links").with(owner()).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body(Map.of("url", LOCAL58, "title", "Contingency (reupload)"))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("needs_confirmation"));
+        addLink(Map.of("url", LOCAL58, "title", "Contingency (reupload)", "confirm", true));
+        mvc.perform(get("/api/links"))
+                .andExpect(jsonPath("$.items[0].flags[0]").value("reupload"));
+    }
+
+    @Test
+    void rejectingNeedsNoConfirmation() throws Exception {
+        String id = addLink(Map.of("url", LOCAL58, "title", "Top 10 tapes", "status", "pending")).get("id").asText();
+        assertThat(patchAsOwner(id, Map.of("status", "rejected")).get("status").asText()).isEqualTo("rejected");
     }
 
     @Test
