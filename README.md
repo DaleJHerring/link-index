@@ -92,6 +92,11 @@ src/main/resources/static/   the front-end (index.html, app.css, app.js)
 src/main/resources/seed/     starter catalog (seed.json)
 ```
 
+## Docs
+
+- [AWS Certified Developer – Associate (DVA-C03) study plan](docs/aws-dva-c03-study-plan.md): 13 weeks to mid-March 2027, hands-on labs built on this app, 65 daily drills.
+- [Hosting options](docs/hosting-options.md): what it costs to run this app and a .com domain, checked Dec 15, 2026.
+
 ## Before going public
 
 - Set `LINKINDEX_OWNER_PASSWORD_HASH` to a BCrypt hash instead of a plain password.
