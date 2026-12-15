@@ -180,13 +180,21 @@ function normPatch(p) {
   return o;
 }
 
+/* The server sets an XSRF-TOKEN cookie; every write copies it into the X-XSRF-TOKEN header.
+   Another site can make the browser send the cookie but can't read it, so it can't forge the header. */
+function xsrfToken() {
+  const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
+  return m ? decodeURIComponent(m[1]) : '';
+}
 function RestStore() {
   const st = { settings: normSettings(), collections: [], links: [] };
   let emit = () => {};
   const push = () => emit({ settings: { ...st.settings }, collections: st.collections.slice(), links: st.links.slice() }, { ready: true });
-  async function api(method, path, body) {
-    const opt = { method, headers: { Accept: 'application/json' } };
-    if (body !== undefined) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  async function api(method, path, body, form) {
+    const opt = { method, headers: { Accept: 'application/json' }, credentials: 'same-origin' };
+    if (form) { opt.headers['Content-Type'] = 'application/x-www-form-urlencoded'; opt.body = new URLSearchParams(form).toString(); }
+    else if (body !== undefined) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    if (method !== 'GET') { const t = xsrfToken(); if (t) opt.headers['X-XSRF-TOKEN'] = t; }
     const r = await fetch(path, opt);
     if (!r.ok) {
       let msg = '';
@@ -200,20 +208,33 @@ function RestStore() {
     return t ? JSON.parse(t) : null;
   }
   const put = l => { const i = st.links.findIndex(x => x.id === l.id); if (i < 0) st.links.push(l); else st.links[i] = l; };
-  return {
+  async function load() {
+    const me = await api('GET', '/api/auth/me').catch(() => null);
+    store.owner = !!(me && me.owner);
+    const [s, cols, ok, pend] = await Promise.all([
+      api('GET', '/api/settings').catch(() => null),
+      api('GET', '/api/collections'),
+      api('GET', '/api/links?status=approved&sort=new'),
+      // the review queue is owner-only; visitors don't ask for it
+      store.owner ? api('GET', '/api/links?status=pending&sort=new').catch(() => null) : null
+    ]);
+    st.settings = normSettings(s);
+    st.collections = arr(cols).map(c => normCol(c));
+    st.links = [...arr(ok && ok.items), ...arr(pend && pend.items)].map(l => normLink(l));
+    push();
+  }
+  const store = {
     kind: 'rest', canEmbed: true,
-    async start(e) {
-      emit = e;
-      const [s, cols, ok, pend] = await Promise.all([
-        api('GET', '/api/settings').catch(() => null),
-        api('GET', '/api/collections'),
-        api('GET', '/api/links?status=approved&sort=new'),
-        api('GET', '/api/links?status=pending&sort=new').catch(() => null)
-      ]);
-      st.settings = normSettings(s);
-      st.collections = arr(cols).map(c => normCol(c));
-      st.links = [...arr(ok && ok.items), ...arr(pend && pend.items)].map(l => normLink(l));
-      push();
+    /* true once the owner has signed in; only then can links, collections and settings change */
+    owner: false,
+    async start(e) { emit = e; await load(); },
+    async signIn(username, password) {
+      await api('POST', '/api/auth/login', undefined, { username, password });
+      await load();
+    },
+    async signOut() {
+      try { await api('POST', '/api/auth/logout'); }
+      finally { store.owner = false; st.links = st.links.filter(l => l.status === 'approved'); push(); }
     },
     async addLink(f, pending) {
       const l = normLink(await api('POST', '/api/links', { ...f, status: pending ? 'pending' : 'approved', featured: pending ? false : !!f.featured }));
@@ -237,6 +258,7 @@ function RestStore() {
     async deleteCollection(id) { await api('DELETE', '/api/collections/' + encodeURIComponent(id)); st.collections = st.collections.filter(x => x.id !== id); push(); },
     async saveSettings(s) { st.settings = normSettings(await api('PUT', '/api/settings', s)); push(); }
   };
+  return store;
 }
 
 function DbStore(db) {
@@ -399,6 +421,11 @@ function filtered() {
   return list.sort(ui.sort === 'popular' ? (a, b) => b.clicks - a.clicks || t(b) - t(a) : (a, b) => t(b) - t(a) || b.clicks - a.clicks);
 }
 function errText(e) {
+  if (e && e.status === 401 && store && store.kind === 'rest') {
+    store.owner = false;
+    return 'Your owner sign-in has ended. Turn Edit mode off and on to sign in again.';
+  }
+  if (e && e.status === 403 && store && store.kind === 'rest' && e.message) return e.message;
   const s = String((e && (e.code || '')) + ' ' + (e && e.message || ''));
   if ((e && (e.status === 401 || e.status === 403)) || /permission|denied|forbidden|unauthori[sz]ed|read-?only/i.test(s)) return 'You do not have permission to change this index.';
   const m = (e && e.message) || 'Unknown error.';
@@ -514,6 +541,7 @@ function renderOwner() {
   o.hidden = !ui.edit;
   if (!ui.edit) { o.innerHTML = ''; return; }
   const n = pending().length;
+  const signedIn = store && store.kind === 'rest' && store.owner;
   o.innerHTML = `<p>Edit mode is on. Changes save to this index.</p>
     <div class="otools">
       <button class="btn${n ? ' hot' : ''}" type="button" data-panel="pending" data-key="pn-pending">Pending (${num(n)})</button>
@@ -521,6 +549,7 @@ function renderOwner() {
       <button class="btn" type="button" data-panel="stats" data-key="pn-stats">Stats</button>
       <button class="btn" type="button" data-panel="settings" data-key="pn-settings">Settings</button>
       <button class="btn" type="button" data-panel="io" data-key="pn-io">Import and export</button>
+      ${signedIn ? '<button class="btn" type="button" data-act="sign-out" data-key="sign-out">Sign out</button>' : ''}
     </div>`;
 }
 function renderFeatured() {
@@ -716,6 +745,48 @@ function formView(l) {
   </form>`;
 }
 function openForm(l) { openDialog(formView(l), 'form'); urlNote(); }
+
+/* owner sign-in: only on the Spring Boot backend, where visitors and the owner share one page */
+const needsSignIn = () => !!store && store.kind === 'rest' && !store.owner;
+let afterSignIn = null;
+function signInView() {
+  return `<form id="auth" class="form" novalidate>
+    <div class="dhead"><h2 id="dlg-title">Owner sign-in</h2>${closeBtn}</div>
+    <p class="lead">Sign in to add, approve, edit and delete links. Visitors can only suggest links.</p>
+    <div class="field"><label for="a-user">Username</label><input id="a-user" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus></div>
+    <div class="field"><label for="a-pass">Password</label><input id="a-pass" type="password" autocomplete="current-password" required></div>
+    <p class="msg err" id="a-msg" role="alert"></p>
+    <div class="acts"><button class="btn primary" type="submit" id="a-submit">Sign in</button><button class="btn" type="button" data-close>Cancel</button></div>
+  </form>`;
+}
+function openSignIn(then) { afterSignIn = then || null; openDialog(signInView(), 'sign-in'); }
+async function submitSignIn() {
+  const user = $('#a-user').value.trim(), pass = $('#a-pass').value;
+  setMsg('a-msg', '');
+  if (!user || !pass) { setMsg('a-msg', 'Enter the username and password.'); (user ? $('#a-pass') : $('#a-user')).focus(); return; }
+  const btn = $('#a-submit');
+  btn.disabled = true;
+  try {
+    await store.signIn(user, pass);
+    const then = afterSignIn;
+    afterSignIn = null;
+    closeDialog();
+    ui.edit = true;
+    render();
+    toast('Signed in. Edit mode is on.');
+    if (then) then();
+  } catch (e) {
+    setMsg('a-msg', e.status === 401 ? 'Wrong username or password.' : errText(e));
+    const p = $('#a-pass');
+    if (p) { p.value = ''; p.focus(); }
+  } finally { if (btn.isConnected) btn.disabled = false; }
+}
+async function signOut() {
+  ui.edit = false;
+  try { await store.signOut(); toast('Signed out.'); }
+  catch (e) { toast('Signed out here. The server answered: ' + (e && e.message || 'no answer') + '.'); }
+  render();
+}
 function urlNote() {
   const i = $('#f-url'), n = $('#f-url-note');
   if (!i || !n) return;
@@ -1045,8 +1116,17 @@ async function onClick(e) {
   const l = id ? byId(id) : null;
   switch (act) {
     case 'add': openForm(); break;
-    case 'first': if (!ui.edit) { ui.edit = true; render(); } openForm(); break;
-    case 'edit-mode': ui.edit = !ui.edit; render(); break;
+    case 'first':
+      if (needsSignIn()) { openSignIn(() => openForm()); break; }
+      if (!ui.edit) { ui.edit = true; render(); }
+      openForm();
+      break;
+    case 'edit-mode':
+      if (!ui.edit && needsSignIn()) { openSignIn(); break; }
+      ui.edit = !ui.edit;
+      render();
+      break;
+    case 'sign-out': await signOut(); break;
     case 'clear': ui.q = ''; ui.tag = ''; ui.col = ''; $('#q').value = ''; schedule(); break;
     case 'undo': if (toastUndo) { const u = toastUndo; toastUndo = null; u(); } break;
     case 'edit': if (l) openForm(l); break;
@@ -1102,6 +1182,7 @@ function bind() {
   on(document, 'submit', async e => {
     const f = e.target;
     if (f.id === 'lf') { e.preventDefault(); await submitForm(f); }
+    else if (f.id === 'auth') { e.preventDefault(); await submitSignIn(); }
     else if (f.id === 'sf') { e.preventDefault(); await saveSettings(f); }
     else if (f.id === 'col-add') { e.preventDefault(); await addCol(f); }
   });

@@ -45,7 +45,7 @@ h1 { font: 900 clamp(40px, 7.4vw, 52px)/1.05 var(--cond); font-stretch: 68%; let
 .search input:focus ~ kbd, .search input:not(:placeholder-shown) ~ kbd { display: none; }
 
 /* controls */
-input[type=text], input[type=search], input[type=url], input[type=number], select, textarea {
+input[type=text], input[type=search], input[type=url], input[type=number], input[type=password], select, textarea {
   width: 100%; min-width: 0; min-height: 44px; padding: 9px 12px;
   font: 400 16px/1.4 var(--sans); color: var(--ink); background: var(--field);
   border: 1.5px solid color-mix(in oklab, var(--ink) 32%, transparent); border-radius: 8px;
@@ -321,7 +321,7 @@ h2::before { content: "\25A0 "; color: var(--danger); font-size: .7em; vertical-
 .chip span { font: 400 18px/1 var(--mono); }
 .chip.tag { font-size: 19px; text-transform: lowercase; }
 .search kbd { font-family: var(--mono); font-size: 17px; border-radius: 2px; }
-input[type=text], input[type=search], input[type=url], input[type=number], select, textarea { border-radius: 3px; }
+input[type=text], input[type=search], input[type=url], input[type=number], input[type=password], select, textarea { border-radius: 3px; }
 #count, .by, .cur, .todo, .st, .foot, .facts dt { font-family: var(--mono); letter-spacing: .02em; }
 #count { font-size: 21px; }
 .by { font-size: 19px; }
