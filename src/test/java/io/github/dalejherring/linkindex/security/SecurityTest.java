@@ -5,16 +5,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -132,6 +135,37 @@ class SecurityTest extends ApiTestSupport {
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("username", "admin").param("password", "test-secret"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void fiveWrongPasswordsPauseSignInFromThatAddress() throws Exception {
+        RequestPostProcessor guesser = from("203.0.113.77");
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/auth/login").with(csrf()).with(guesser)
+                            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                            .param("username", "owner").param("password", "guess-" + i))
+                    .andExpect(status().isUnauthorized());
+        }
+        // even the right password waits now
+        mvc.perform(post("/api/auth/login").with(csrf()).with(guesser)
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("username", "owner").param("password", "test-secret"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", matchesPattern("8[89]\\d|900")))
+                .andExpect(jsonPath("$.error").value("too_many_requests"))
+                .andExpect(jsonPath("$.message").value("Too many wrong passwords. Try again in 15 minutes."));
+        // the owner, somewhere else, is not locked out
+        mvc.perform(post("/api/auth/login").with(csrf()).with(from("198.51.100.20"))
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("username", "owner").param("password", "test-secret"))
+                .andExpect(status().isOk());
+    }
+
+    private static RequestPostProcessor from(String address) {
+        return request -> {
+            request.setRemoteAddr(address);
+            return request;
+        };
     }
 
     @Test

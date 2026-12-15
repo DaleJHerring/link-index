@@ -810,7 +810,7 @@ async function submitSignIn() {
     toast('Signed in. Edit mode is on.');
     if (then) then();
   } catch (e) {
-    setMsg('a-msg', e.status === 401 ? 'Wrong username or password.' : errText(e));
+    setMsg('a-msg', e.status === 401 ? 'Wrong username or password.' : e.status === 429 ? e.message : errText(e));
     const p = $('#a-pass');
     if (p) { p.value = ''; p.focus(); }
   } finally { if (btn.isConnected) btn.disabled = false; }

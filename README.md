@@ -32,14 +32,14 @@ With no password set, the app makes one up and prints it in the log at startup.
 ./mvnw test
 ```
 
-45 tests: URL parsing and tag rules, every API endpoint with MockMvc, the sign-in and permission rules, the starter catalog, and a real-HTTP run of the browser's sign-in flow.
+80 tests: URL parsing and tag rules, every API endpoint with MockMvc, review flags, the YouTube lookup (MockRestServiceServer), the sign-in, lockout and permission rules, the starter catalog, and a real-HTTP run of the browser's sign-in flow.
 
 ## Who can do what
 
 | Action | Visitor | Owner |
 |---|---|---|
 | Browse approved links, collections, tags, settings | Yes | Yes |
-| Suggest a link (always saved as pending, never featured) | Yes | Yes (goes live at once) |
+| Suggest a link (always saved as pending, never featured, channel taken from YouTube) | Yes | Yes (goes live at once) |
 | Count a click on an approved link | Yes | Yes |
 | See the pending and rejected queue | No (401) | Yes |
 | Edit, approve, reject, feature, delete links | No (401) | Yes |
@@ -48,7 +48,13 @@ With no password set, the app makes one up and prints it in the log at startup.
 
 The owner signs in with a session cookie (`POST /api/auth/login`, form fields `username` and `password`) and signs out with `POST /api/auth/logout`. `GET /api/auth/me` answers `{"owner": true|false, "username": ...}`.
 
+Five wrong passwords from one address within 15 minutes pause sign-in from that address (429 with `Retry-After`).
+
 Every POST, PATCH, PUT and DELETE needs CSRF protection: the server sets an `XSRF-TOKEN` cookie and the front-end copies it into an `X-XSRF-TOKEN` header. See `SpaCsrfTokenRequestHandler`.
+
+## Review flags
+
+Each link carries `flags` for anything suggesting it isn't from the creator's own channel: `compilation`, `reaction`, `reupload`, `no-channel`, `new-channel` (a channel no approved link has). Approving a flagged suggestion, or the owner adding a link whose title looks like a compilation, reaction or re-upload, answers `409 {"error":"needs_confirmation"}` until it's sent again with `"confirm": true`. The front-end asks first.
 
 ## API
 
@@ -67,11 +73,15 @@ DELETE /api/collections/{id}            -> 204             (owner)
 GET    /api/tags                        -> [{"tag":"...","count":n}]
 GET    /api/settings                    -> Settings
 PUT    /api/settings                    -> Settings        (owner)
+GET    /api/video-info?url=             -> {"found":true,"title","author","provider","videoId"} or {"found":false}
+GET    /api/auth/me                     -> {"owner":bool,"username"}
+POST   /api/auth/login  (form: username, password)  -> {"owner":true,...} | 401 | 429
+POST   /api/auth/logout                 -> 204
 
 Link       = {id, url, provider: youtube|vimeo|other, videoId, title, author, description,
               tags[], collection, status: approved|pending|rejected, featured, clicks, createdAt,
               series, watchOrder (0 = none), seriesStatus: ongoing|complete|hiatus|standalone|"",
-              note (max 500 chars)}
+              note (max 500 chars), flags[]}
 Collection = {id, name, description, order}
 Settings   = {siteName, tagline, accent}
 ```
@@ -97,9 +107,19 @@ src/main/resources/seed/     starter catalog (seed.json)
 - [AWS Certified Developer – Associate (DVA-C03) study plan](docs/aws-dva-c03-study-plan.md): 13 weeks to mid-March 2027, hands-on labs built on this app, 65 daily drills.
 - [Hosting options](docs/hosting-options.md): what it costs to run this app and a .com domain, checked Dec 15, 2026.
 
-## Before going public
+## Run it in production
 
-- Set `LINKINDEX_OWNER_PASSWORD_HASH` to a BCrypt hash instead of a plain password.
-- Serve over HTTPS and set `SERVER_SERVLET_SESSION_COOKIE_SECURE=true`.
-- Move from the H2 file in `./data` to a hosted database.
-- Limit repeated sign-in attempts.
+1. Make a hash of the owner password, so the password itself never sits in the server's settings:
+   ```bash
+   java -jar target/link-index-0.2.0.jar --hash-password
+   ```
+   It prints `LINKINDEX_OWNER_PASSWORD_HASH={bcrypt}$2a$10$...`. In a Linux shell, wrap the value in single quotes because of the `$` signs.
+2. Run behind HTTPS with the `prod` profile:
+   ```bash
+   SPRING_PROFILES_ACTIVE=prod
+   LINKINDEX_OWNER_PASSWORD_HASH='{bcrypt}$2a$10$...'
+   LINKINDEX_DB_URL=jdbc:h2:file:/data/linkindex   # on a persistent volume, or a PostgreSQL URL
+   ```
+   The `prod` profile refuses to start without an owner password. It sends the session cookie over HTTPS only and trusts the proxy's `X-Forwarded-*` headers, so the sign-in limit sees each visitor's real address.
+
+See [Hosting options](docs/hosting-options.md) for where to run it.

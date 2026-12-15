@@ -18,6 +18,7 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 import org.springframework.util.StringUtils;
@@ -42,7 +43,8 @@ public class SecurityConfig {
     private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper json) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper json, LoginThrottle throttle)
+            throws Exception {
         http
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
@@ -56,9 +58,14 @@ public class SecurityConfig {
             .formLogin(form -> form
                 .loginPage("/")
                 .loginProcessingUrl("/api/auth/login")
-                .successHandler((req, res, auth) -> write(json, res, 200, AuthController.Me.of(auth)))
-                .failureHandler((req, res, e) ->
-                    write(json, res, 401, new ApiError("unauthorized", "Wrong username or password.")))
+                .successHandler((req, res, auth) -> {
+                    throttle.succeeded(req.getRemoteAddr());
+                    write(json, res, 200, AuthController.Me.of(auth));
+                })
+                .failureHandler((req, res, e) -> {
+                    throttle.failed(req.getRemoteAddr());
+                    write(json, res, 401, new ApiError("unauthorized", "Wrong username or password."));
+                })
                 .permitAll())
             .logout(logout -> logout
                 .logoutUrl("/api/auth/logout")
@@ -69,6 +76,8 @@ public class SecurityConfig {
                 .accessDeniedHandler((req, res, ex) ->
                     write(json, res, 403, new ApiError("forbidden",
                         "The request was refused. Reload the page and try again."))))
+            // 5 wrong passwords from one address in 15 minutes pauses that address (LoginThrottle).
+            .addFilterBefore(new LoginThrottleFilter(throttle, json), UsernamePasswordAuthenticationFilter.class)
             // Don't start a session just because a visitor hit an owner-only URL.
             .requestCache(cache -> cache.requestCache(new NullRequestCache()))
             .httpBasic(AbstractHttpConfigurer::disable);
@@ -96,6 +105,9 @@ public class SecurityConfig {
             stored = hash.startsWith("{") ? hash : "{bcrypt}" + hash;
         } else if (StringUtils.hasText(props.password())) {
             stored = encoder.encode(props.password());
+        } else if (props.requirePassword()) {
+            throw new IllegalStateException("No owner password is set. Set LINKINDEX_OWNER_PASSWORD_HASH "
+                    + "(make one with: java -jar link-index.jar " + PasswordHashTool.FLAG + ").");
         } else {
             String generated = randomPassword();
             log.warn("No owner password is set, so this run uses a generated one: {}  "
