@@ -1,6 +1,7 @@
 package io.github.dalejherring.linkindex.link;
 
 import io.github.dalejherring.linkindex.collection.CollectionRepository;
+import io.github.dalejherring.linkindex.video.VideoInfo;
 import io.github.dalejherring.linkindex.web.ApiException;
 import io.github.dalejherring.linkindex.web.Ids;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
@@ -73,21 +75,35 @@ public class LinkService {
         return new LinkPage(items, items.size());
     }
 
+    public Link create(LinkRequest req, boolean owner) {
+        return create(req, owner, Optional.empty());
+    }
+
     /**
      * Adds a link. The owner's links go live straight away, unless the title looks like a
      * compilation, reaction or re-upload: then the owner has to confirm. A visitor's link is always
      * a pending suggestion that isn't featured, whatever the request says.
+     * <p>
+     * found is what YouTube or Vimeo said about the video (see OEmbedClient). It fills a missing
+     * title, and it sets the channel: always for visitors, so a suggestion can't claim to come from
+     * a channel it doesn't, and for the owner when the form left it blank.
      */
-    public Link create(LinkRequest req, boolean owner) {
-        if (req.title() == null || req.title().isBlank()) throw ApiException.badRequest("Give the video a title.");
+    public Link create(LinkRequest req, boolean owner, Optional<VideoInfo> found) {
         VideoUrl video = VideoUrl.parse(req.url());
+        String title = req.title() != null && !req.title().isBlank()
+                ? req.title().trim()
+                : found.map(VideoInfo::title).orElse("");
+        if (title.isEmpty()) throw ApiException.badRequest("Give the video a title.");
         requireNew(video, null);
 
         LinkStatus status = LinkStatus.PENDING;
         if (owner) status = req.status() == null ? LinkStatus.APPROVED : LinkStatus.parse(req.status());
 
-        Link l = new Link(Ids.next("l"), video, req.title().trim(), status, Instant.now(clock));
+        Link l = new Link(Ids.next("l"), video, title, status, Instant.now(clock));
         apply(l, req);
+        found.filter(info -> !info.author().isBlank())
+                .filter(info -> !owner || l.getAuthor().isBlank())
+                .ifPresent(info -> l.setAuthor(info.author()));
         if (!owner) l.setFeatured(false);
         if (l.getStatus() == LinkStatus.APPROVED) requireConfirmedIfFlagged(l, req, true);
         return withFlags(links.save(l));

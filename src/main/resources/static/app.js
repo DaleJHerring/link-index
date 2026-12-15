@@ -272,6 +272,8 @@ function RestStore() {
     async updateLink(l, patch) { put(normLink(await api('PATCH', '/api/links/' + encodeURIComponent(l.id), normPatch(patch)))); push(); },
     async deleteLink(l) { await api('DELETE', '/api/links/' + encodeURIComponent(l.id)); st.links = st.links.filter(x => x.id !== l.id); push(); },
     async approve(l, confirm) { return this.updateLink(l, confirm ? { status: 'approved', confirm: true } : { status: 'approved' }); },
+    /* title and channel from YouTube or Vimeo, looked up by the server: {found, title, author} */
+    async videoInfo(url) { return api('GET', '/api/video-info?url=' + encodeURIComponent(url)); },
     async reject(l) { return this.updateLink(l, { status: 'rejected' }); },
     async click(l) {
       const r = await api('POST', '/api/links/' + encodeURIComponent(l.id) + '/click');
@@ -829,6 +831,28 @@ function urlNote() {
   n.className = 'note good';
   n.textContent = p.provider === 'youtube' ? 'YouTube video found.' : p.provider === 'vimeo' ? 'Vimeo video found.' : `Link to ${hostOf(p.url)}.`;
 }
+/* On the Spring Boot backend, a pasted YouTube or Vimeo address fills in the title and channel. */
+let infoTimer = 0, infoSeq = 0;
+function lookupVideo() {
+  clearTimeout(infoTimer);
+  const seq = ++infoSeq;
+  if (!store || store.kind !== 'rest' || !store.videoInfo) return;
+  const p = parseVideo(($('#f-url') || {}).value);
+  if (p.error || p.provider === 'other') return;
+  infoTimer = setTimeout(async () => {
+    let r = null;
+    try { r = await store.videoInfo(p.url); } catch { return; /* the form still works by hand */ }
+    if (seq !== infoSeq || !r || !r.found) return;
+    const t = $('#f-title'), a = $('#f-author'), n = $('#f-url-note');
+    const filled = [];
+    if (t && !t.value.trim()) { t.value = r.title || ''; filled.push('title'); }
+    if (a && !a.value.trim() && r.author) { a.value = r.author; filled.push('channel'); }
+    if (n) {
+      n.className = 'note good';
+      n.textContent = `${p.provider === 'youtube' ? 'YouTube' : 'Vimeo'}: “${r.title}”${r.author ? ' by ' + r.author : ''}.` + (filled.length ? ` Filled in the ${filled.join(' and ')}.` : '');
+    }
+  }, 350);
+}
 async function submitForm(form) {
   const btn = $('#f-submit');
   setMsg('f-msg', '');
@@ -1239,7 +1263,7 @@ function bind() {
   });
   on(document, 'input', e => {
     if (e.target.id === 'q') { ui.q = e.target.value; schedule(); }
-    else if (e.target.id === 'f-url') urlNote();
+    else if (e.target.id === 'f-url') { urlNote(); lookupVideo(); }
     else if (e.target.id === 'f-note') { const c = $('#f-note-n'); if (c) c.textContent = e.target.value.length; }
     else if (e.target.id === 's-accent') { const d = $('#s-def'); if (d) d.checked = false; }
   });

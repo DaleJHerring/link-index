@@ -1,6 +1,7 @@
 package io.github.dalejherring.linkindex.link;
 
 import io.github.dalejherring.linkindex.security.Owner;
+import io.github.dalejherring.linkindex.video.OEmbedClient;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,9 +29,11 @@ import java.util.Map;
 public class LinkController {
 
     private final LinkService service;
+    private final OEmbedClient oembed;
 
-    public LinkController(LinkService service) {
+    public LinkController(LinkService service, OEmbedClient oembed) {
         this.service = service;
+        this.oembed = oembed;
     }
 
     @GetMapping("/links")
@@ -44,7 +47,8 @@ public class LinkController {
 
     @PostMapping("/links")
     public ResponseEntity<Link> create(@Valid @RequestBody LinkRequest req, Authentication auth) {
-        Link l = service.create(req, Owner.is(auth));
+        // ask YouTube or Vimeo first, outside the database transaction
+        Link l = service.create(req, Owner.is(auth), oembed.lookup(VideoUrl.parse(req.url())));
         return ResponseEntity.created(URI.create("/api/links/" + l.getId())).body(l);
     }
 
