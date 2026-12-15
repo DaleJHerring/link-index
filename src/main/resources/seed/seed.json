@@ -1,0 +1,263 @@
+{
+  "settings": {
+    "siteName": "Analog Horror Index",
+    "tagline": "Hand-picked analog horror, ARGs and found footage from the creators' own channels.",
+    "accent": ""
+  },
+  "collections": [
+    {
+      "id": "c-broadcast-intrusions",
+      "name": "Broadcast intrusions",
+      "description": "",
+      "order": 0
+    },
+    {
+      "id": "c-cursed-educational-tapes",
+      "name": "Cursed educational tapes",
+      "description": "",
+      "order": 1
+    },
+    {
+      "id": "c-found-footage-args",
+      "name": "Found footage & ARGs",
+      "description": "",
+      "order": 2
+    },
+    {
+      "id": "c-late-night-tv-oddities",
+      "name": "Late-night TV oddities",
+      "description": "",
+      "order": 3
+    }
+  ],
+  "links": [
+    {
+      "id": "l-3c66w6fVqOI",
+      "url": "https://www.youtube.com/watch?v=3c66w6fVqOI",
+      "title": "ＬＯＣＡＬ５８ＴＶ -  Contingency",
+      "author": "LOCAL58TV",
+      "description": "",
+      "tags": [
+        "local-58",
+        "emergency-broadcast",
+        "vhs"
+      ],
+      "collection": "c-broadcast-intrusions",
+      "featured": true,
+      "series": "LOCAL58",
+      "watchOrder": 2,
+      "seriesStatus": "ongoing",
+      "note": "Second LOCAL58 entry (January 2016). Watch it right after Weather Service. The series is still running, with new tapes as recently as November 2026.",
+      "createdAt": "2026-12-13T22:00:00.000Z"
+    },
+    {
+      "id": "l-M75VLQuFPrY",
+      "url": "https://www.youtube.com/watch?v=M75VLQuFPrY",
+      "title": "ＬＯＣＡＬ５８ＴＶ -  Weather Service",
+      "author": "LOCAL58TV",
+      "description": "",
+      "tags": [
+        "local-58",
+        "weather",
+        "broadcast"
+      ],
+      "collection": "c-broadcast-intrusions",
+      "featured": false,
+      "series": "LOCAL58",
+      "watchOrder": 1,
+      "seriesStatus": "ongoing",
+      "note": "The first LOCAL58 upload (October 2015). Start the series here: this short emergency broadcast sets up the station and the format every later tape plays with.",
+      "createdAt": "2026-12-13T21:59:00.000Z"
+    },
+    {
+      "id": "l-ZPdgWYB9fdw",
+      "url": "https://www.youtube.com/watch?v=ZPdgWYB9fdw",
+      "title": "ＬＯＣＡＬ５８ＴＶ - Show For Children",
+      "author": "LOCAL58TV",
+      "description": "",
+      "tags": [
+        "local-58",
+        "cartoon",
+        "broadcast"
+      ],
+      "collection": "c-broadcast-intrusions",
+      "featured": false,
+      "series": "LOCAL58",
+      "watchOrder": 5,
+      "seriesStatus": "ongoing",
+      "note": "Fifth LOCAL58 entry (July 2018). It stands on its own, but it lands harder once you have seen the earlier broadcasts.",
+      "createdAt": "2026-12-13T21:58:00.000Z"
+    },
+    {
+      "id": "l-vyDvpwpRPM4",
+      "url": "https://www.youtube.com/watch?v=vyDvpwpRPM4",
+      "title": "WORLD'S WEIRDEST ANIMALS － GEMINI HOME ENTERTAINMENT",
+      "author": "GEMINI HOME ENTERTAINMENT",
+      "description": "",
+      "tags": [
+        "gemini",
+        "educational-tape",
+        "creatures"
+      ],
+      "collection": "c-cursed-educational-tapes",
+      "featured": true,
+      "series": "Gemini Home Entertainment",
+      "watchOrder": 1,
+      "seriesStatus": "ongoing",
+      "note": "The first Gemini tape uploaded (November 2019). Begin the series here; the story builds across every later tape.",
+      "createdAt": "2026-12-13T21:57:00.000Z"
+    },
+    {
+      "id": "l-6gCUsOfgjvs",
+      "url": "https://www.youtube.com/watch?v=6gCUsOfgjvs",
+      "title": "OUR SOLAR SYSTEM － GEMINI HOME ENTERTAINMENT",
+      "author": "GEMINI HOME ENTERTAINMENT",
+      "description": "",
+      "tags": [
+        "gemini",
+        "educational-tape",
+        "space"
+      ],
+      "collection": "c-cursed-educational-tapes",
+      "featured": false,
+      "series": "Gemini Home Entertainment",
+      "watchOrder": 4,
+      "seriesStatus": "ongoing",
+      "note": "Uploaded January 2020, the fourth tape released. Watch the earlier tapes first. The series is still active, with a new entry in September 2026.",
+      "createdAt": "2026-12-13T21:56:00.000Z"
+    },
+    {
+      "id": "l-ZIFhglHn3W0",
+      "url": "https://www.youtube.com/watch?v=ZIFhglHn3W0",
+      "title": "Backrooms - Informational Video",
+      "author": "Kane Pixels",
+      "description": "",
+      "tags": [
+        "backrooms",
+        "liminal",
+        "corporate-video"
+      ],
+      "collection": "c-cursed-educational-tapes",
+      "featured": true,
+      "series": "Backrooms (Kane Pixels)",
+      "watchOrder": 5,
+      "seriesStatus": "complete",
+      "note": "Part 5 (February 2022), an Async Research training film. Start with The Backrooms (Found Footage), the first upload, for context.",
+      "createdAt": "2026-12-13T21:55:00.000Z"
+    },
+    {
+      "id": "l-2AN6j7JYc1g",
+      "url": "https://www.youtube.com/watch?v=2AN6j7JYc1g",
+      "title": "Backrooms - Autopsy Report",
+      "author": "Kane Pixels",
+      "description": "",
+      "tags": [
+        "backrooms",
+        "found-footage",
+        "liminal"
+      ],
+      "collection": "c-found-footage-args",
+      "featured": false,
+      "series": "Backrooms (Kane Pixels)",
+      "watchOrder": 6,
+      "seriesStatus": "complete",
+      "note": "Part 6 (February 2022). Watch it directly after Informational Video. The full run is 19 parts, ending in August 2026.",
+      "createdAt": "2026-12-13T21:54:00.000Z"
+    },
+    {
+      "id": "l-Wmhfn3mgWUI",
+      "url": "https://www.youtube.com/watch?v=Wmhfn3mgWUI",
+      "title": "Introduction",
+      "author": "Marble Hornets",
+      "description": "",
+      "tags": [
+        "marble-hornets",
+        "found-footage",
+        "slender-man"
+      ],
+      "collection": "c-found-footage-args",
+      "featured": false,
+      "series": "Marble Hornets",
+      "watchOrder": 1,
+      "seriesStatus": "complete",
+      "note": "Where Marble Hornets begins (June 2009). The series ran five years, to June 2014, and is best watched in upload order.",
+      "createdAt": "2026-12-13T21:53:00.000Z"
+    },
+    {
+      "id": "l-nXHUw2nw6aA",
+      "url": "https://www.youtube.com/watch?v=nXHUw2nw6aA",
+      "title": "Petscop 11",
+      "author": "Petscop",
+      "description": "",
+      "tags": [
+        "petscop",
+        "arg",
+        "video-game"
+      ],
+      "collection": "c-found-footage-args",
+      "featured": false,
+      "series": "Petscop",
+      "watchOrder": 11,
+      "seriesStatus": "complete",
+      "note": "Part 11 of 24 (December 2017). Petscop is fully serialized, so watch parts 1 to 10 first. The final parts went up in September 2019.",
+      "createdAt": "2026-12-13T21:52:00.000Z"
+    },
+    {
+      "id": "l-tKGhxMi50y8",
+      "url": "https://www.youtube.com/watch?v=tKGhxMi50y8",
+      "title": "Backrooms | Official Teaser HD | A24",
+      "author": "A24",
+      "description": "",
+      "tags": [
+        "backrooms",
+        "film",
+        "trailer"
+      ],
+      "collection": "c-found-footage-args",
+      "featured": false,
+      "series": "",
+      "watchOrder": 0,
+      "seriesStatus": "standalone",
+      "note": "Teaser for A24's feature film adaptation of Kane Pixels' Backrooms, released in theaters May 29, 2026. Watch the web series first.",
+      "createdAt": "2026-12-13T21:51:00.000Z"
+    },
+    {
+      "id": "l-2gMjJNGg9Z8",
+      "url": "https://www.youtube.com/watch?v=2gMjJNGg9Z8",
+      "title": "Unedited Footage of a Bear | Infomercials | Adult Swim",
+      "author": "Adult Swim",
+      "description": "",
+      "tags": [
+        "adult-swim",
+        "infomercial",
+        "surreal"
+      ],
+      "collection": "c-late-night-tv-oddities",
+      "featured": false,
+      "series": "Adult Swim Infomercials",
+      "watchOrder": 0,
+      "seriesStatus": "standalone",
+      "note": "A self-contained Adult Swim Infomercials short. Watch it on its own; it pairs well with Too Many Cooks.",
+      "createdAt": "2026-12-13T21:50:00.000Z"
+    },
+    {
+      "id": "l-QrGrOK8oZG8",
+      "url": "https://www.youtube.com/watch?v=QrGrOK8oZG8",
+      "title": "Too Many Cooks | Adult Swim",
+      "author": "Adult Swim",
+      "description": "",
+      "tags": [
+        "adult-swim",
+        "infomercial",
+        "sitcom-intro"
+      ],
+      "collection": "c-late-night-tv-oddities",
+      "featured": false,
+      "series": "Adult Swim Infomercials",
+      "watchOrder": 0,
+      "seriesStatus": "standalone",
+      "note": "A self-contained Adult Swim Infomercials short that starts as an endless sitcom intro. No other viewing needed.",
+      "createdAt": "2026-12-13T21:49:00.000Z"
+    }
+  ]
+}
