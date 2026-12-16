@@ -57,6 +57,17 @@ public class LinkController {
         return service.update(id, req);
     }
 
+    /**
+     * Owner-only: asks YouTube or Vimeo who uploaded the video, saves that channel and marks it checked.
+     * Answers {"link": Link, "found": {"title", "author", "authorUrl"}}, or 502 lookup_failed.
+     */
+    @PostMapping("/links/{id}/check")
+    public LinkService.CheckResult check(@PathVariable String id) {
+        // ask YouTube or Vimeo outside the database transaction, as create does
+        Link l = service.get(id);
+        return service.check(id, oembed.lookup(VideoUrl.parse(l.getUrl())));
+    }
+
     @DeleteMapping("/links/{id}")
     public ResponseEntity<Void> delete(@PathVariable String id) {
         service.delete(id);

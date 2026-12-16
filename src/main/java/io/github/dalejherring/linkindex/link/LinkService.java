@@ -4,6 +4,7 @@ import io.github.dalejherring.linkindex.collection.CollectionRepository;
 import io.github.dalejherring.linkindex.video.VideoInfo;
 import io.github.dalejherring.linkindex.web.ApiException;
 import io.github.dalejherring.linkindex.web.Ids;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,7 +15,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -26,6 +26,10 @@ public class LinkService {
 
     /** One entry of GET /api/tags. */
     public record TagCount(String tag, long count) {
+    }
+
+    /** Answer of POST /api/links/{id}/check: the link as saved, and what YouTube or Vimeo said. */
+    public record CheckResult(Link link, VideoInfo found) {
     }
 
     private static final Comparator<Link> NEWEST = Comparator
@@ -70,8 +74,8 @@ public class LinkService {
             found = found.filter(l -> l.getCollection().equals(collection.trim()));
         }
         List<Link> items = found.sorted(order).toList();
-        Set<String> known = review.knownChannels(links.findByStatus(LinkStatus.APPROVED));
-        items.forEach(l -> l.setFlags(review.flags(l, known)));
+        LinkReview.Context context = review.context(links.findByStatus(LinkStatus.APPROVED));
+        items.forEach(l -> l.setFlags(review.flags(l, context)));
         return new LinkPage(items, items.size());
     }
 
@@ -86,7 +90,8 @@ public class LinkService {
      * <p>
      * found is what YouTube or Vimeo said about the video (see OEmbedClient). It fills a missing
      * title, and it sets the channel: always for visitors, so a suggestion can't claim to come from
-     * a channel it doesn't, and for the owner when the form left it blank.
+     * a channel it doesn't, and for the owner when the form left it blank. When the saved channel is
+     * the one the lookup gave, the channel counts as checked.
      */
     public Link create(LinkRequest req, boolean owner, Optional<VideoInfo> found) {
         VideoUrl video = VideoUrl.parse(req.url());
@@ -104,6 +109,8 @@ public class LinkService {
         found.filter(info -> !info.author().isBlank())
                 .filter(info -> !owner || l.getAuthor().isBlank())
                 .ifPresent(info -> l.setAuthor(info.author()));
+        found.filter(info -> sameChannel(info.author(), l.getAuthor()))
+                .ifPresent(info -> l.setChannelCheckedAt(Instant.now(clock)));
         if (!owner) l.setFeatured(false);
         if (l.getStatus() == LinkStatus.APPROVED) requireConfirmedIfFlagged(l, req, true);
         return withFlags(links.save(l));
@@ -116,6 +123,8 @@ public class LinkService {
     public Link update(String id, LinkRequest req) {
         Link l = find(id);
         LinkStatus before = l.getStatus();
+        String videoBefore = l.getVideoKey();
+        String channelBefore = l.getAuthor();
         if (req.url() != null) {
             VideoUrl video = VideoUrl.parse(req.url());
             requireNew(video, l.getId());
@@ -127,10 +136,39 @@ public class LinkService {
         }
         if (req.status() != null) l.setStatus(LinkStatus.parse(req.status()));
         apply(l, req);
+        // a different video or a channel typed by hand hasn't been checked
+        if (!l.getVideoKey().equals(videoBefore) || !sameChannel(l.getAuthor(), channelBefore)) {
+            l.setChannelCheckedAt(null);
+        }
         if (l.getStatus() == LinkStatus.APPROVED && before != LinkStatus.APPROVED) {
             requireConfirmedIfFlagged(l, req, false);
         }
         return withFlags(l);
+    }
+
+    /** Owner-only: one link, with its flags. */
+    @Transactional(readOnly = true)
+    public Link get(String id) {
+        return withFlags(find(id));
+    }
+
+    /**
+     * Owner-only: sets the link's channel to the one YouTube or Vimeo gave for its video (found) and
+     * marks it checked. The title stays as curated; the answer carries the site's own title to compare.
+     */
+    public CheckResult check(String id, Optional<VideoInfo> found) {
+        Link l = find(id);
+        if (l.getProvider() == Provider.OTHER) {
+            throw ApiException.badRequest("Only YouTube and Vimeo videos can be checked here. Open the link and check who posted it.");
+        }
+        VideoInfo info = found.filter(i -> !i.author().isBlank())
+                .orElseThrow(() -> new ApiException(HttpStatus.BAD_GATEWAY, "lookup_failed",
+                        (l.getProvider() == Provider.VIMEO ? "Vimeo" : "YouTube")
+                                + " didn't answer, so the channel can't be checked from here. Open the video and check who uploaded it."));
+        String channel = info.author().trim();
+        l.setAuthor(channel.length() > 120 ? channel.substring(0, 120) : channel);
+        l.setChannelCheckedAt(Instant.now(clock));
+        return new CheckResult(withFlags(l), info);
     }
 
     public void delete(String id) {
@@ -164,7 +202,7 @@ public class LinkService {
      */
     private void requireConfirmedIfFlagged(Link l, LinkRequest req, boolean contentOnly) {
         if (req.confirmed()) return;
-        List<ReviewFlag> blocking = review.flags(l, knownChannelsExcept(l.getId())).stream()
+        List<ReviewFlag> blocking = review.flags(l, contextExcept(l.getId()), true).stream()
                 .filter(f -> !contentOnly || f.aboutContent())
                 .toList();
         if (blocking.isEmpty()) return;
@@ -173,15 +211,15 @@ public class LinkService {
                 reasons + ". Approve it only if it comes from the creator's or rights holder's own channel.");
     }
 
-    /** Channels of approved links other than this one; a link can't vouch for its own channel. */
-    private Set<String> knownChannelsExcept(String id) {
-        return review.knownChannels(links.findByStatus(LinkStatus.APPROVED).stream()
+    /** Built from approved links other than this one; a link can't vouch for its own channel. */
+    private LinkReview.Context contextExcept(String id) {
+        return review.context(links.findByStatus(LinkStatus.APPROVED).stream()
                 .filter(other -> !other.getId().equals(id))
                 .toList());
     }
 
     private Link withFlags(Link l) {
-        l.setFlags(review.flags(l, review.knownChannels(links.findByStatus(LinkStatus.APPROVED))));
+        l.setFlags(review.flags(l, review.context(links.findByStatus(LinkStatus.APPROVED))));
         return l;
     }
 
@@ -216,6 +254,10 @@ public class LinkService {
                             ? "This video is already waiting for approval."
                             : "This video is already on the index as “" + other.getTitle() + "”.");
                 });
+    }
+
+    private static boolean sameChannel(String a, String b) {
+        return a != null && b != null && !a.isBlank() && a.trim().equalsIgnoreCase(b.trim());
     }
 
     private static String searchText(Link l) {
