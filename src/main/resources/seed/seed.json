@@ -259,5 +259,181 @@
       "note": "A self-contained Adult Swim Infomercials short that starts as an endless sitcom intro. No other viewing needed.",
       "createdAt": "2026-12-13T21:49:00.000Z"
     }
-  ]
+  ],
+  "candidates": {
+    "batch": "series-gaps-2026-12-16",
+    "links": [
+      {
+        "id": "l-jh09uIN6tl0",
+        "url": "https://www.youtube.com/watch?v=jh09uIN6tl0",
+        "title": "You Are On The Fastest Available Route",
+        "author": "LOCAL58TV",
+        "description": "",
+        "tags": [
+          "local-58",
+          "gps",
+          "broadcast"
+        ],
+        "collection": "c-broadcast-intrusions",
+        "featured": false,
+        "series": "LOCAL58",
+        "watchOrder": 3,
+        "seriesStatus": "ongoing",
+        "note": "Third LOCAL58 entry (June 2016). Watch it after Contingency and before STATION ID.",
+        "createdAt": "2026-12-16T12:00:00.000Z"
+      },
+      {
+        "id": "l-4MEHCJVhyZ0",
+        "url": "https://www.youtube.com/watch?v=4MEHCJVhyZ0",
+        "title": "ＬＯＣＡＬ５８ＴＶ - STATION ID",
+        "author": "LOCAL58TV",
+        "description": "",
+        "tags": [
+          "local-58",
+          "station-id",
+          "broadcast"
+        ],
+        "collection": "c-broadcast-intrusions",
+        "featured": false,
+        "series": "LOCAL58",
+        "watchOrder": 4,
+        "seriesStatus": "ongoing",
+        "note": "Fourth LOCAL58 entry by TheTVDB's count (November 2017); Wikipedia files it as a trailer. It is short: watch it between Fastest Available Route and Show For Children.",
+        "createdAt": "2026-12-16T12:01:00.000Z"
+      },
+      {
+        "id": "l-H4dGpz6cnHo",
+        "url": "https://www.youtube.com/watch?v=H4dGpz6cnHo",
+        "title": "The Backrooms (Found Footage)",
+        "author": "Kane Pixels",
+        "description": "",
+        "tags": [
+          "backrooms",
+          "found-footage",
+          "liminal"
+        ],
+        "collection": "c-found-footage-args",
+        "featured": false,
+        "series": "Backrooms (Kane Pixels)",
+        "watchOrder": 1,
+        "seriesStatus": "complete",
+        "note": "The first upload (January 2022) and the start of the series. Watch it before every other part.",
+        "createdAt": "2026-12-16T12:02:00.000Z"
+      },
+      {
+        "id": "l-tvmEc7JhR0E",
+        "url": "https://www.youtube.com/watch?v=tvmEc7JhR0E",
+        "title": "Backrooms - The Third Test",
+        "author": "Kane Pixels",
+        "description": "",
+        "tags": [
+          "backrooms",
+          "found-footage",
+          "liminal"
+        ],
+        "collection": "c-found-footage-args",
+        "featured": false,
+        "series": "Backrooms (Kane Pixels)",
+        "watchOrder": 2,
+        "seriesStatus": "complete",
+        "note": "Part 2 (January 2022). Watch it right after The Backrooms (Found Footage).",
+        "createdAt": "2026-12-16T12:03:00.000Z"
+      },
+      {
+        "id": "l-eXdIDjzy6KY",
+        "url": "https://www.youtube.com/watch?v=eXdIDjzy6KY",
+        "title": "Backrooms - First Contact",
+        "author": "Kane Pixels",
+        "description": "",
+        "tags": [
+          "backrooms",
+          "found-footage",
+          "liminal"
+        ],
+        "collection": "c-found-footage-args",
+        "featured": false,
+        "series": "Backrooms (Kane Pixels)",
+        "watchOrder": 3,
+        "seriesStatus": "complete",
+        "note": "Part 3 (January 2022). Watch it after The Third Test.",
+        "createdAt": "2026-12-16T12:04:00.000Z"
+      },
+      {
+        "id": "l-py6c5NaHeB8",
+        "url": "https://www.youtube.com/watch?v=py6c5NaHeB8",
+        "title": "Backrooms - Missing Persons",
+        "author": "Kane Pixels",
+        "description": "",
+        "tags": [
+          "backrooms",
+          "found-footage",
+          "liminal"
+        ],
+        "collection": "c-found-footage-args",
+        "featured": false,
+        "series": "Backrooms (Kane Pixels)",
+        "watchOrder": 4,
+        "seriesStatus": "complete",
+        "note": "Part 4 (January 2022). Watch it after First Contact; Informational Video, part 5, comes next.",
+        "createdAt": "2026-12-16T12:05:00.000Z"
+      },
+      {
+        "id": "l-6e6RK8o1fcs",
+        "url": "https://www.youtube.com/watch?v=6e6RK8o1fcs",
+        "title": "Petscop",
+        "author": "Petscop",
+        "description": "",
+        "tags": [
+          "petscop",
+          "arg",
+          "video-game"
+        ],
+        "collection": "c-found-footage-args",
+        "featured": false,
+        "series": "Petscop",
+        "watchOrder": 1,
+        "seriesStatus": "complete",
+        "note": "Part 1 of 24 (March 2017). Start here: Petscop is fully serialized, and each part picks up where the last one stopped.",
+        "createdAt": "2026-12-16T12:06:00.000Z"
+      },
+      {
+        "id": "l-teJDdkWHAdw",
+        "url": "https://www.youtube.com/watch?v=teJDdkWHAdw",
+        "title": "Petscop 2",
+        "author": "Petscop",
+        "description": "",
+        "tags": [
+          "petscop",
+          "arg",
+          "video-game"
+        ],
+        "collection": "c-found-footage-args",
+        "featured": false,
+        "series": "Petscop",
+        "watchOrder": 2,
+        "seriesStatus": "complete",
+        "note": "Part 2 (April 2017). Watch it right after part 1.",
+        "createdAt": "2026-12-16T12:07:00.000Z"
+      },
+      {
+        "id": "l-FqyhmoMdeC8",
+        "url": "https://www.youtube.com/watch?v=FqyhmoMdeC8",
+        "title": "Petscop 3",
+        "author": "Petscop",
+        "description": "",
+        "tags": [
+          "petscop",
+          "arg",
+          "video-game"
+        ],
+        "collection": "c-found-footage-args",
+        "featured": false,
+        "series": "Petscop",
+        "watchOrder": 3,
+        "seriesStatus": "complete",
+        "note": "Part 3 (April 2017). Watch it after part 2, then go on to part 4.",
+        "createdAt": "2026-12-16T12:08:00.000Z"
+      }
+    ]
+  }
 }

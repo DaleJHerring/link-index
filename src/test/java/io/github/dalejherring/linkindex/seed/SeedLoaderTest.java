@@ -12,6 +12,8 @@ import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -24,11 +26,12 @@ class SeedLoaderTest {
     @Autowired LinkRepository links;
     @Autowired CollectionRepository collections;
     @Autowired SettingsRepository settings;
+    @Autowired SeedMarkRepository marks;
     @Autowired SeedLoader loader;
 
     @Test
     void anEmptyDatabaseGetsTheStarterCatalogOnce() throws Exception {
-        List<Link> all = links.findAll();
+        List<Link> all = links.findAll().stream().filter(l -> l.getStatus() != LinkStatus.PENDING).toList();
         assertThat(all).hasSize(12);
         assertThat(collections.count()).isEqualTo(4);
         assertThat(settings.findAll()).singleElement().extracting("siteName").isEqualTo("Analog Horror Index");
@@ -40,6 +43,51 @@ class SeedLoaderTest {
         assertThat(all).filteredOn(Link::isFeatured).hasSize(3);
 
         loader.run(new DefaultApplicationArguments());
-        assertThat(links.count()).isEqualTo(12);
+        assertThat(links.count()).isEqualTo(12 + 9);
+    }
+
+    @Test
+    void theSeriesGapCandidatesWaitInTheReviewQueue() throws Exception {
+        List<Link> queue = links.findByStatus(LinkStatus.PENDING);
+        assertThat(queue).hasSize(9);
+        assertThat(queue).allMatch(l -> l.getProvider() == Provider.YOUTUBE);
+        assertThat(queue).allMatch(l -> !l.isFeatured() && l.getChannelCheckedAt() == null);
+        assertThat(queue).allMatch(l -> !l.getSeries().isBlank() && l.getWatchOrder() > 0);
+        assertThat(queue).allMatch(l -> !l.getNote().isBlank() && !l.getSeriesStatus().isBlank());
+        assertThat(queue).allMatch(l -> collections.existsById(l.getCollection()));
+        assertThat(queue.stream().map(l -> l.getSeries() + " " + l.getWatchOrder()).collect(Collectors.toSet()))
+                .containsExactlyInAnyOrder("LOCAL58 3", "LOCAL58 4",
+                        "Backrooms (Kane Pixels) 1", "Backrooms (Kane Pixels) 2", "Backrooms (Kane Pixels) 3", "Backrooms (Kane Pixels) 4",
+                        "Petscop 1", "Petscop 2", "Petscop 3");
+
+        // each candidate's channel is the one its series' approved parts come from
+        Set<String> seriesChannels = links.findByStatus(LinkStatus.APPROVED).stream()
+                .map(l -> l.getSeries() + "|" + l.getAuthor()).collect(Collectors.toSet());
+        assertThat(queue).allMatch(l -> seriesChannels.contains(l.getSeries() + "|" + l.getAuthor()));
+        // and no two parts of a series share a place in the watch order
+        assertThat(links.findAll().stream().filter(l -> l.getWatchOrder() > 0)
+                .map(l -> l.getSeries() + " " + l.getWatchOrder()).distinct().count())
+                .isEqualTo(links.findAll().stream().filter(l -> l.getWatchOrder() > 0).count());
+    }
+
+    @Test
+    void candidatesReachAnExistingDatabaseOnceAndStayDeletedWhenDeleted() throws Exception {
+        // a database from before the candidates: catalog only, no mark
+        links.findByStatus(LinkStatus.PENDING).forEach(links::delete);
+        marks.deleteAll();
+        loader.run(new DefaultApplicationArguments());
+        assertThat(links.findByStatus(LinkStatus.PENDING)).hasSize(9);
+        assertThat(links.count()).isEqualTo(21);
+
+        // the owner deletes one; restarting doesn't bring it back
+        links.deleteById("l-jh09uIN6tl0");
+        loader.run(new DefaultApplicationArguments());
+        assertThat(links.findByStatus(LinkStatus.PENDING)).hasSize(8);
+        assertThat(marks.findAll()).singleElement().extracting("batch").isEqualTo("series-gaps-2026-12-16");
+
+        // put the database back as the other tests expect it
+        marks.deleteAll();
+        loader.run(new DefaultApplicationArguments());
+        assertThat(links.findByStatus(LinkStatus.PENDING)).hasSize(9);
     }
 }

@@ -101,6 +101,7 @@ function normLink(d, id) {
     seriesStatus: SERIES_STATUS[d.seriesStatus] ? d.seriesStatus : '',
     note: String(d.note || '').trim().slice(0, NOTE_MAX),
     flags: arr(d.flags).map(String).filter(f => FLAGS[f]),
+    channelCheckedAt: String(d.channelCheckedAt || ''),
     clicks: Math.max(0, parseInt(d.clicks, 10) || 0),
     createdAt: String(d.createdAt || '')
   };
@@ -116,7 +117,9 @@ const FLAGS = {
   reaction: 'Looks like a reaction or commentary video',
   reupload: 'Looks like a re-upload',
   'no-channel': 'No channel given: check who uploaded it',
-  'new-channel': "Channel isn't on the index yet: check it's the creator's own"
+  'new-channel': "Channel isn't on the index yet: check it's the creator's own",
+  'series-channel': 'Other parts of this series come from a different channel',
+  unchecked: 'Channel not confirmed with YouTube or Vimeo yet: use Check channel'
 };
 const RX_COMPILATION = /\b(compilations?|supercut|marathon|full series|complete series|full playlist|all (?:the )?(?:episodes|parts|tapes|videos)|every (?:episode|tape|part)|in order|top \d+|\d+ (?:scariest|creepiest|best|most))\b/i;
 const RX_REACTION = /\b(reacts?|reacting|reactions?|first time watching|explained|explaining|analysis|theory|theories|breakdown|review(?:s|ing)?|commentary)\b/i;
@@ -129,7 +132,15 @@ function reviewFlags(l, approvedList) {
   if (RX_REACTION.test(text) || channel.includes('react')) out.push('reaction');
   if (RX_REUPLOAD.test(text)) out.push('reupload');
   if (!channel) out.push('no-channel');
-  else if (!approvedList.some(x => x.id !== l.id && String(x.author || '').trim().toLowerCase() === channel)) out.push('new-channel');
+  else {
+    const others = approvedList.filter(x => x.id !== l.id);
+    const chan = x => String(x.author || '').trim().toLowerCase();
+    if (!others.some(x => chan(x) === channel)) out.push('new-channel');
+    const series = String(l.series || '').trim().toLowerCase();
+    const sameSeries = series ? others.filter(x => chan(x) && String(x.series || '').trim().toLowerCase() === series) : [];
+    if (sameSeries.length && !sameSeries.some(x => chan(x) === channel)) out.push('series-channel');
+  }
+  // 'unchecked' comes only from the Spring Boot backend: the other stores can't ask YouTube
   return out;
 }
 /* the server works flags out on the Spring Boot backend; the browser does it for the other stores */
@@ -274,6 +285,12 @@ function RestStore() {
     async approve(l, confirm) { return this.updateLink(l, confirm ? { status: 'approved', confirm: true } : { status: 'approved' }); },
     /* title and channel from YouTube or Vimeo, looked up by the server: {found, title, author} */
     async videoInfo(url) { return api('GET', '/api/video-info?url=' + encodeURIComponent(url)); },
+    /* asks YouTube or Vimeo who uploaded the video, saves that channel; returns {title, author} as the site gave them */
+    async check(l) {
+      const r = await api('POST', '/api/links/' + encodeURIComponent(l.id) + '/check');
+      put(normLink(r.link)); push();
+      return r.found || {};
+    },
     async reject(l) { return this.updateLink(l, { status: 'rejected' }); },
     async click(l) {
       const r = await api('POST', '/api/links/' + encodeURIComponent(l.id) + '/click');
@@ -913,17 +930,19 @@ function nextOrder() { return data.collections.reduce((m, c) => Math.max(m, c.or
 function pendingView() {
   const list = pending().sort((a, b) => (Date.parse(a.createdAt) || 0) - (Date.parse(b.createdAt) || 0));
   return `<div class="dhead"><h2 id="dlg-title">Pending suggestions</h2>${closeBtn}</div>
+    <p class="msg" id="p-msg" role="status"></p>
     ${list.length ? `<ul class="queue">${list.map(l => `<li>
       ${cover(l)}
       <div class="qb">
         <h3>${esc(l.title)}</h3>
         <p class="by">${esc([l.author, colName(l.collection)].filter(Boolean).join(', ') || hostOf(l.url))}</p>
+        ${l.series ? `<p class="by">${esc(l.series)}${l.watchOrder ? ' · part ' + num(l.watchOrder) : ''}</p>` : ''}
         ${l.tags.length ? `<p class="by">${l.tags.map(t => '#' + esc(t)).join(' ')}</p>` : ''}
-        <p class="src">${esc(l.url)}</p>
+        ${l.note ? `<p class="qnote">${esc(l.note)}</p>` : ''}
+        ${safeUrl(l.url) ? `<a class="src" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer">${esc(l.url)}</a>` : `<p class="src">${esc(l.url)}</p>`}
         ${flagsOf(l).length ? `<ul class="flags" aria-label="Check before approving">${flagsOf(l).map(f => `<li>${esc(FLAGS[f])}</li>`).join('')}</ul>` : ''}
-        <div class="acts"><button class="btn primary sm" type="button" data-act="approve" data-id="${esc(l.id)}" data-key="ap:${esc(l.id)}">Approve</button><button class="btn sm" type="button" data-act="reject" data-id="${esc(l.id)}" data-key="rj:${esc(l.id)}">Reject</button></div>
-      </div></li>`).join('')}</ul>` : '<p class="lead">No suggestions are waiting. New ones from visitors land here.</p>'}
-    <p class="msg" id="p-msg" role="status"></p>`;
+        <div class="acts"><button class="btn primary sm" type="button" data-act="approve" data-id="${esc(l.id)}" data-key="ap:${esc(l.id)}">Approve</button><button class="btn sm" type="button" data-act="reject" data-id="${esc(l.id)}" data-key="rj:${esc(l.id)}">Reject</button>${store.check && l.provider !== 'other' ? `<button class="btn sm" type="button" data-act="check" data-id="${esc(l.id)}" data-key="ck:${esc(l.id)}">Check channel</button>` : ''}</div>
+      </div></li>`).join('')}</ul>` : '<p class="lead">No suggestions are waiting. New ones from visitors land here.</p>'}`;
 }
 function statsView() {
   const all = approved();
@@ -1217,6 +1236,21 @@ async function onClick(e) {
         }
         setMsg('p-msg', `${act === 'approve' ? 'Approved' : 'Rejected'} “${l.title}”.`, true);
       } catch (err) { setMsg('p-msg', errText(err)); if (t.isConnected) t.disabled = false; }
+      break;
+    }
+    case 'check': {
+      if (!l || !store.check) break;
+      const site = l.provider === 'vimeo' ? 'Vimeo' : 'YouTube';
+      t.disabled = true;
+      setMsg('p-msg', `Asking ${site} who uploaded “${l.title}”…`, true);
+      try {
+        const found = await store.check(l);
+        const now = byId(l.id);
+        const left = now ? flagsOf(now) : [];
+        setMsg('p-msg', `${site}: “${found.title || l.title}” is from ${found.author || 'an unnamed channel'}.`
+          + (left.length ? ' Still to check: ' + flagText(left) : ' Nothing left to check.'), !left.length);
+      } catch (err) { setMsg('p-msg', errText(err)); }
+      finally { if (t.isConnected) t.disabled = false; }
       break;
     }
     case 'play': if (l) playHere(l); break;

@@ -1,8 +1,8 @@
-# Series gap candidates (not yet checked on YouTube)
+# Series gap candidates
 
-Nine of the 16 missing parts have a candidate video. Each id comes from TheTVDB or a series wiki, and the order and dates were cross-checked against several sources. None has been checked on YouTube yet: the Dec 15, 2026 run couldn't reach YouTube's oEmbed endpoint.
+Nine of the 16 missing parts have a candidate video. Each id comes from TheTVDB or a series wiki, and the order and dates were cross-checked against several sources. Since Dec 16, 2026 all nine load into the app's review queue as pending links, with their series, watch order, collection and note (`candidates` in `src/main/resources/seed/seed.json`). They load once into new and existing databases; one you delete or reject doesn't come back.
 
-**To add one:** open the link and confirm the channel is the creator's own (LOCAL58TV, Kane Pixels or Petscop). Then add it as the owner. The app looks up the title and channel itself and flags anything that doesn't match.
+**To approve one:** sign in, open **Pending** and press **Check channel**. The app asks YouTube who uploaded the video, saves that channel and shows YouTube's own title. When the channel is the creator's own (LOCAL58TV, Kane Pixels or Petscop), the flags clear and **Approve** puts it live. A re-upload shows "Other parts of this series come from a different channel": reject it. The agents' test machine can't reach YouTube, so none has been checked yet.
 
 | Series | Part | Title (per source) | Video id | Channel (per source) | Uploaded | Source |
 |---|---|---|---|---|---|---|
@@ -18,7 +18,19 @@ Nine of the 16 missing parts have a candidate video. Each id comes from TheTVDB 
 
 ## Still missing
 
-- **Petscop parts 4 to 10.** No source gave their ids. Two weak leads: `hta3dc5qDNw` for part 5 (a search title only; re-uploads share titles) and `RAM0bcJnijg` for part 10 (an unlabeled link). Don't add either until it's checked.
+- **Petscop parts 4 to 10.** No source gave their ids: on Dec 16 TheTVDB's season page, two Petscop wiki pages and TV Tropes' recap were read and none links the videos. Two weak leads: `hta3dc5qDNw` for part 5 (a search title only; re-uploads share titles) and `RAM0bcJnijg` for part 10 (an unlabeled link). Add either as a pending link and press **Check channel** before approving it.
+
+  | Part | Uploaded (per [TheTVDB](https://www.thetvdb.com/series/petscop/seasons/official/1)) |
+  |---|---|
+  | 4 | April 7, 2017 |
+  | 5 | April 11, 2017 |
+  | 6 | April 20, 2017 |
+  | 7 | April 29, 2017 |
+  | 8 | May 9, 2017 |
+  | 9 | May 24, 2017 |
+  | 10 | May 31, 2017 |
+
+  The fastest way to fill these: open the Petscop channel's video list on YouTube, sort by oldest, and paste each part's address into the add form; the app fills the title and channel itself.
 
 ## Notes on order
 
