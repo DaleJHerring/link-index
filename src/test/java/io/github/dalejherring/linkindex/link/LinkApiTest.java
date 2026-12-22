@@ -157,10 +157,17 @@ class LinkApiTest extends ApiTestSupport {
     }
 
     @Test
-    void aSuggestionFromAChannelAlreadyOnTheIndexApprovesInOneStep() throws Exception {
+    void aCheckedSuggestionFromAChannelAlreadyOnTheIndexApprovesInOneStep() throws Exception {
         addLink(Map.of("url", GEMINI, "title", "World's Weirdest Animals", "author", "LOCAL58TV"));
         String id = addLink(Map.of("url", LOCAL58, "title", "Contingency", "author", "LOCAL58TV", "status", "pending"))
                 .get("id").asText();
+        // YouTube can't be asked in tests, so the channel waits for a check (see LinkCheckApiTest)
+        mvc.perform(get("/api/links").with(owner()).param("status", "pending"))
+                .andExpect(jsonPath("$.items[0].flags[0]").value("unchecked"));
+        links.findById(id).ifPresent(l -> {
+            l.setChannelCheckedAt(java.time.Instant.now());
+            links.save(l);
+        });
         mvc.perform(get("/api/links").with(owner()).param("status", "pending"))
                 .andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.items[0].flags", hasSize(0)));

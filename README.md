@@ -22,7 +22,7 @@ $env:LINKINDEX_OWNER_PASSWORD = "choose-a-password"
 .\mvnw.cmd spring-boot:run
 ```
 
-Open http://localhost:8080. An empty database is filled with the 12 starter links. Click **Edit mode** and sign in as `owner` with your password to manage links.
+Open http://localhost:8080. An empty database is filled with the 12 starter links. Nine videos found for gaps in the LOCAL58, Backrooms and Petscop series wait in the review queue (**Pending**) of new and existing databases alike, each with its watch order and note; check each one's channel there before approving it. Click **Edit mode** and sign in as `owner` with your password to manage links.
 
 With no password set, the app makes one up and prints it in the log at startup.
 
@@ -32,7 +32,7 @@ With no password set, the app makes one up and prints it in the log at startup.
 ./mvnw test
 ```
 
-80 tests: URL parsing and tag rules, every API endpoint with MockMvc, review flags, the YouTube lookup (MockRestServiceServer), the sign-in, lockout and permission rules, the starter catalog, and a real-HTTP run of the browser's sign-in flow.
+91 tests: URL parsing and tag rules, every API endpoint with MockMvc, review flags, the channel check, the YouTube lookup (MockRestServiceServer), the sign-in, lockout and permission rules, the starter catalog and series-gap candidates, and a real-HTTP run of the browser's sign-in flow.
 
 ## Who can do what
 
@@ -54,7 +54,7 @@ Every POST, PATCH, PUT and DELETE needs CSRF protection: the server sets an `XSR
 
 ## Review flags
 
-Each link carries `flags` for anything suggesting it isn't from the creator's own channel: `compilation`, `reaction`, `reupload`, `no-channel`, `new-channel` (a channel no approved link has). Approving a flagged suggestion, or the owner adding a link whose title looks like a compilation, reaction or re-upload, answers `409 {"error":"needs_confirmation"}` until it's sent again with `"confirm": true`. The front-end asks first.
+Each link carries `flags` for anything suggesting it isn't from the creator's own channel: `compilation`, `reaction`, `reupload`, `no-channel`, `new-channel` (a channel no approved link has), `series-channel` (the series' approved parts come from a different channel) and `unchecked` (a link waiting for review whose channel YouTube or Vimeo hasn't confirmed). A suggestion whose channel came from the lookup counts as checked; for the rest, the review queue's **Check channel** button calls `POST /api/links/{id}/check`, which saves the channel YouTube or Vimeo gives and shows the site's own title to compare. Approving a flagged suggestion, or the owner adding a link whose title looks like a compilation, reaction or re-upload, answers `409 {"error":"needs_confirmation"}` until it's sent again with `"confirm": true`. The front-end asks first.
 
 ## API
 
@@ -66,6 +66,8 @@ POST   /api/links                       -> 201 Link
 PATCH  /api/links/{id}                  -> Link            (owner)
 DELETE /api/links/{id}                  -> 204             (owner)
 POST   /api/links/{id}/click            -> {"clicks":n}
+POST   /api/links/{id}/check            -> {"link":Link, "found":{"title","author","authorUrl"}}  (owner)
+                                           502 lookup_failed when YouTube or Vimeo doesn't answer
 GET    /api/collections                 -> [Collection]
 POST   /api/collections                 -> 201 Collection  (owner)
 PATCH  /api/collections/{id}            -> Collection      (owner)
@@ -81,7 +83,7 @@ POST   /api/auth/logout                 -> 204
 Link       = {id, url, provider: youtube|vimeo|other, videoId, title, author, description,
               tags[], collection, status: approved|pending|rejected, featured, clicks, createdAt,
               series, watchOrder (0 = none), seriesStatus: ongoing|complete|hiatus|standalone|"",
-              note (max 500 chars), flags[]}
+              note (max 500 chars), flags[], channelCheckedAt (null until checked)}
 Collection = {id, name, description, order}
 Settings   = {siteName, tagline, accent}
 ```
@@ -96,10 +98,10 @@ src/main/java/io/github/dalejherring/linkindex/
   collection/   collections
   settings/     site name, tagline, accent
   security/     owner account, sign-in, CSRF, who-can-do-what rules
-  seed/         loads the starter catalog into an empty database
+  seed/         loads the starter catalog into an empty database, and series-gap candidates into the review queue once
   web/          health check, error format, ids
 src/main/resources/static/   the front-end (index.html, app.css, app.js)
-src/main/resources/seed/     starter catalog (seed.json)
+src/main/resources/seed/     starter catalog and series-gap candidates (seed.json)
 ```
 
 ## Docs

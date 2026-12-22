@@ -11,7 +11,9 @@ public enum ReviewFlag {
     REACTION("reaction", "Looks like a reaction or commentary video", true),
     REUPLOAD("reupload", "Looks like a re-upload", true),
     NO_CHANNEL("no-channel", "No channel given: check who uploaded it", false),
-    NEW_CHANNEL("new-channel", "Channel isn't on the index yet: check it's the creator's own", false);
+    NEW_CHANNEL("new-channel", "Channel isn't on the index yet: check it's the creator's own", false),
+    SERIES_CHANNEL("series-channel", "Other parts of this series come from a different channel", false),
+    UNCHECKED("unchecked", "Channel not confirmed with YouTube or Vimeo yet: use Check channel", false);
 
     private final String code;
     private final String label;

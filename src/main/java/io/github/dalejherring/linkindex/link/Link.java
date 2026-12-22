@@ -81,6 +81,9 @@ public class Link {
     @Column(nullable = false, length = 500)
     private String note = "";
 
+    /** When YouTube or Vimeo last confirmed the channel in author; null until then (see LinkService.check). */
+    private Instant channelCheckedAt;
+
     /** Review flags worked out when the link is read (see LinkReview); never stored. */
     @Transient
     private Set<ReviewFlag> flags = EnumSet.noneOf(ReviewFlag.class);
@@ -123,6 +126,7 @@ public class Link {
     public int getWatchOrder() { return watchOrder; }
     public String getSeriesStatus() { return seriesStatus; }
     public String getNote() { return note; }
+    public Instant getChannelCheckedAt() { return channelCheckedAt; }
     public Set<ReviewFlag> getFlags() { return flags; }
 
     public void setFlags(Set<ReviewFlag> flags) { this.flags = flags.isEmpty() ? EnumSet.noneOf(ReviewFlag.class) : EnumSet.copyOf(flags); }
@@ -139,4 +143,5 @@ public class Link {
     public void setWatchOrder(int watchOrder) { this.watchOrder = watchOrder; }
     public void setSeriesStatus(String seriesStatus) { this.seriesStatus = seriesStatus; }
     public void setNote(String note) { this.note = note; }
+    public void setChannelCheckedAt(Instant channelCheckedAt) { this.channelCheckedAt = channelCheckedAt; }
 }

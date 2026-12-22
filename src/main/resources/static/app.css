@@ -233,6 +233,9 @@ dialog .by { font-size: 16px; font-weight: 600; white-space: normal; }
 .flags { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .flags li { padding: 3px 8px; font: 600 13px/1.35 var(--mono); color: var(--danger); border: 1px solid currentColor; border-radius: 4px; }
 .src { margin-top: 4px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+a.src { display: block; text-decoration: underline; text-underline-offset: 2px; }
+a.src:hover { color: var(--ink); }
+.qnote { margin-top: 6px; font-size: 15px; line-height: 1.45; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 22px; }
 .kpis div { padding: 14px 16px; background: var(--field); border: 1px solid var(--line); border-radius: 12px; }
 .kpis b { display: block; font: 900 40px/1 var(--cond); font-stretch: 70%; }
