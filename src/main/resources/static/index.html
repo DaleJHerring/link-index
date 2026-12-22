@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Link Index</title>
+<meta name="claude:search" content="Link Index is a curated directory of hand-picked video links, mostly YouTube and Vimeo, sorted into collections and tags. Visitors search, filter by collection or tag, sort by newest, most clicked or series watch order, open a video's details with its curator's note and follow it out, or suggest a link for the owner to approve. It looks like a late-night analog broadcast: dead-air black, scanlines, SMPTE color bars, VHS-style tape cards and emergency-alert yellow. Also called a video directory, link aggregator or video bookmark index.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=VT323&amp;display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#grid">Skip to videos</a>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1 id="site-name">Link Index</h1>
+      <p id="tagline">Hand-picked videos, organized.</p>
+    </div>
+    <div class="tools">
+      <div class="search">
+        <label class="sr" for="q">Search videos</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        <input id="q" type="search" placeholder="Search videos" autocomplete="off" spellcheck="false">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <button id="suggest" class="btn primary" type="button" data-act="add">Suggest a link</button>
+      <button id="edit-toggle" class="btn toggle" type="button" aria-pressed="false" data-act="edit-mode"><span class="knob" aria-hidden="true"></span>Edit mode</button>
+    </div>
+  </header>
+
+  <div id="owner" class="owner" hidden></div>
+
+  <main>
+    <section id="featured" class="featured" aria-labelledby="feat-h" hidden>
+      <div class="head">
+        <h2 id="feat-h">Featured</h2>
+        <div class="nav">
+          <button id="prev" class="btn icon" type="button" aria-label="Previous featured video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+          <button id="next" class="btn icon" type="button" aria-label="Next featured video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <ul id="strip" class="strip" tabindex="0" aria-label="Featured videos, use arrow keys to move"></ul>
+    </section>
+
+    <section class="browse" aria-labelledby="browse-h">
+      <h2 id="browse-h" class="sr">All videos</h2>
+      <div id="filters" class="filters" hidden>
+        <div id="cols" class="chips" role="group" aria-label="Collections"></div>
+        <div id="tags" class="chips tags" role="group" aria-label="Tags"></div>
+        <div class="bar">
+          <p id="count" aria-live="polite"></p>
+          <div class="seg" role="group" aria-label="Sort">
+            <button type="button" data-sort="new" data-key="sort-new" aria-pressed="true">Newest</button>
+            <button type="button" data-sort="popular" data-key="sort-popular" aria-pressed="false">Most clicked</button>
+            <button type="button" data-sort="order" data-key="sort-order" aria-pressed="false">Watch order</button>
+          </div>
+        </div>
+      </div>
+      <div id="grid" class="grid" aria-live="off"></div>
+      <div id="state"></div>
+    </section>
+  </main>
+
+  <footer class="foot"><p id="foot-note"></p></footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<dialog id="ask" class="ask" aria-labelledby="ask-title"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
