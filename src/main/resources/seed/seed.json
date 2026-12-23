@@ -574,6 +574,410 @@
           "createdAt": "2026-12-23T20:06:00.000Z"
         }
       ]
+    },
+    {
+      "batch": "five-more-guides-2026-12-23",
+      "links": [
+        {
+          "id": "l-uShQXE1Dla8",
+          "url": "https://www.youtube.com/watch?v=uShQXE1Dla8",
+          "title": "The Walten Files 1 - Company Introductory Tape",
+          "author": "The Walten Files",
+          "description": "",
+          "tags": [
+            "walten-files",
+            "animatronics",
+            "training-tape"
+          ],
+          "collection": "c-cursed-educational-tapes",
+          "featured": false,
+          "series": "The Walten Files",
+          "watchOrder": 1,
+          "seriesStatus": "ongoing",
+          "note": "Start here. This is the February 2023 replacement for the April 2020 original.",
+          "createdAt": "2026-12-23T22:00:00.000Z"
+        },
+        {
+          "id": "l-iTFnNOL4hwg",
+          "url": "https://www.youtube.com/watch?v=iTFnNOL4hwg",
+          "title": "The Walten Files 2 - Relocate Project",
+          "author": "The Walten Files",
+          "description": "",
+          "tags": [
+            "walten-files",
+            "animatronics",
+            "training-tape"
+          ],
+          "collection": "c-cursed-educational-tapes",
+          "featured": false,
+          "series": "The Walten Files",
+          "watchOrder": 2,
+          "seriesStatus": "ongoing",
+          "note": "Second tape (June 2020). Watch it straight after the first.",
+          "createdAt": "2026-12-23T22:01:00.000Z"
+        },
+        {
+          "id": "l-egPO9kUJehU",
+          "url": "https://www.youtube.com/watch?v=egPO9kUJehU",
+          "title": "The Walten Files 3 - BunnyFarm",
+          "author": "The Walten Files",
+          "description": "",
+          "tags": [
+            "walten-files",
+            "animatronics",
+            "training-tape"
+          ],
+          "collection": "c-cursed-educational-tapes",
+          "featured": false,
+          "series": "The Walten Files",
+          "watchOrder": 3,
+          "seriesStatus": "ongoing",
+          "note": "Third tape (March 2021). It runs an hour, so set the time aside.",
+          "createdAt": "2026-12-23T22:02:00.000Z"
+        },
+        {
+          "id": "l-6gvgYCuQ-n8",
+          "url": "https://www.youtube.com/watch?v=6gvgYCuQ-n8",
+          "title": "The Walten Files 4 - CyberFun Tech",
+          "author": "The Walten Files",
+          "description": "",
+          "tags": [
+            "walten-files",
+            "animatronics",
+            "training-tape"
+          ],
+          "collection": "c-cursed-educational-tapes",
+          "featured": false,
+          "series": "The Walten Files",
+          "watchOrder": 4,
+          "seriesStatus": "ongoing",
+          "note": "Fourth tape (February 2024). Watch BunnyFarm first.",
+          "createdAt": "2026-12-23T22:03:00.000Z"
+        },
+        {
+          "id": "l-hROQOKB2IvE",
+          "url": "https://www.youtube.com/watch?v=hROQOKB2IvE",
+          "title": "The Walten Files 5 - Faces of Grief",
+          "author": "The Walten Files",
+          "description": "",
+          "tags": [
+            "walten-files",
+            "animatronics",
+            "training-tape"
+          ],
+          "collection": "c-cursed-educational-tapes",
+          "featured": false,
+          "series": "The Walten Files",
+          "watchOrder": 5,
+          "seriesStatus": "ongoing",
+          "note": "Fifth tape (July 2026), an hour and twenty minutes. The newest numbered part so far.",
+          "createdAt": "2026-12-23T22:04:00.000Z"
+        },
+        {
+          "id": "l-nIuJVtXYEHU",
+          "url": "https://www.youtube.com/watch?v=nIuJVtXYEHU",
+          "title": "Vita Carnis - Living Meat Research Documentary - Full Footage",
+          "author": "Darian Quilloy",
+          "description": "",
+          "tags": [
+            "vita-carnis",
+            "body-horror",
+            "mockumentary"
+          ],
+          "collection": "c-cursed-educational-tapes",
+          "featured": false,
+          "series": "Vita Carnis",
+          "watchOrder": 1,
+          "seriesStatus": "ongoing",
+          "note": "Start here. All seven opening chapters in one 32-minute video (2022).",
+          "createdAt": "2026-12-23T22:05:00.000Z"
+        },
+        {
+          "id": "l-Yz82IQ7zxCo",
+          "url": "https://www.youtube.com/watch?v=Yz82IQ7zxCo",
+          "title": "Vita Carnis - New Beginnings",
+          "author": "Darian Quilloy",
+          "description": "",
+          "tags": [
+            "vita-carnis",
+            "body-horror",
+            "mockumentary"
+          ],
+          "collection": "c-cursed-educational-tapes",
+          "featured": false,
+          "series": "Vita Carnis",
+          "watchOrder": 11,
+          "seriesStatus": "ongoing",
+          "note": "The start of season 2 (August 2024). Watch season 1 first.",
+          "createdAt": "2026-12-23T22:06:00.000Z"
+        },
+        {
+          "id": "l-JpJJ6e5tvaE",
+          "url": "https://www.youtube.com/watch?v=JpJJ6e5tvaE",
+          "title": "Tape 1 - Were YOU an \"Angel Hare\" child?",
+          "author": "The East Patch",
+          "description": "",
+          "tags": [
+            "angel-hare",
+            "cartoon",
+            "vhs"
+          ],
+          "collection": "c-late-night-tv-oddities",
+          "featured": false,
+          "series": "Angel Hare",
+          "watchOrder": 1,
+          "seriesStatus": "complete",
+          "note": "Start here (September 2022). Three minutes long, and best followed straight away by Tape 2.",
+          "createdAt": "2026-12-23T22:07:00.000Z"
+        },
+        {
+          "id": "l-1WmZtAWtQwY",
+          "url": "https://www.youtube.com/watch?v=1WmZtAWtQwY",
+          "title": "Case 1 - Do You Know This Rabbit?",
+          "author": "The East Patch",
+          "description": "",
+          "tags": [
+            "angel-hare",
+            "cartoon",
+            "vhs"
+          ],
+          "collection": "c-late-night-tv-oddities",
+          "featured": false,
+          "series": "Angel Hare",
+          "watchOrder": 8,
+          "seriesStatus": "complete",
+          "note": "The start of season 2 (September 2023). Watch the tapes first.",
+          "createdAt": "2026-12-23T22:08:00.000Z"
+        },
+        {
+          "id": "l-_EXnxfyXUvg",
+          "url": "https://www.youtube.com/watch?v=_EXnxfyXUvg",
+          "title": "Disc 1 - Cast Down",
+          "author": "The East Patch",
+          "description": "",
+          "tags": [
+            "angel-hare",
+            "cartoon",
+            "vhs"
+          ],
+          "collection": "c-late-night-tv-oddities",
+          "featured": false,
+          "series": "Angel Hare",
+          "watchOrder": 14,
+          "seriesStatus": "complete",
+          "note": "The start of season 3 (September 2024), the last season.",
+          "createdAt": "2026-12-23T22:09:00.000Z"
+        },
+        {
+          "id": "l-9C_HReR_McQ",
+          "url": "https://www.youtube.com/watch?v=9C_HReR_McQ",
+          "title": "Don't Hug me I'm Scared",
+          "author": "Don't Hug Me .I'm Scared",
+          "description": "",
+          "tags": [
+            "dhmis",
+            "puppets",
+            "musical"
+          ],
+          "collection": "c-late-night-tv-oddities",
+          "featured": false,
+          "series": "Don't Hug Me I'm Scared",
+          "watchOrder": 1,
+          "seriesStatus": "complete",
+          "note": "Start here (July 2011). The lesson is creativity.",
+          "createdAt": "2026-12-23T22:10:00.000Z"
+        },
+        {
+          "id": "l-vtkGtXtDlQA",
+          "url": "https://www.youtube.com/watch?v=vtkGtXtDlQA",
+          "title": "Don't Hug Me I'm Scared 2 - TIME",
+          "author": "Don't Hug Me .I'm Scared",
+          "description": "",
+          "tags": [
+            "dhmis",
+            "puppets",
+            "musical"
+          ],
+          "collection": "c-late-night-tv-oddities",
+          "featured": false,
+          "series": "Don't Hug Me I'm Scared",
+          "watchOrder": 2,
+          "seriesStatus": "complete",
+          "note": "Second episode (January 2014). The lesson is time.",
+          "createdAt": "2026-12-23T22:11:00.000Z"
+        },
+        {
+          "id": "l-sXOdn6vLCuU",
+          "url": "https://www.youtube.com/watch?v=sXOdn6vLCuU",
+          "title": "Don't Hug Me I'm Scared 3",
+          "author": "Don't Hug Me .I'm Scared",
+          "description": "",
+          "tags": [
+            "dhmis",
+            "puppets",
+            "musical"
+          ],
+          "collection": "c-late-night-tv-oddities",
+          "featured": false,
+          "series": "Don't Hug Me I'm Scared",
+          "watchOrder": 3,
+          "seriesStatus": "complete",
+          "note": "Third episode (October 2014). The lesson is love.",
+          "createdAt": "2026-12-23T22:12:00.000Z"
+        },
+        {
+          "id": "l-G9FGgwCQ22w",
+          "url": "https://www.youtube.com/watch?v=G9FGgwCQ22w",
+          "title": "Don't Hug Me I'm Scared 4",
+          "author": "Don't Hug Me .I'm Scared",
+          "description": "",
+          "tags": [
+            "dhmis",
+            "puppets",
+            "musical"
+          ],
+          "collection": "c-late-night-tv-oddities",
+          "featured": false,
+          "series": "Don't Hug Me I'm Scared",
+          "watchOrder": 4,
+          "seriesStatus": "complete",
+          "note": "Fourth episode (April 2015). The lesson is computers. Watch in order from here on.",
+          "createdAt": "2026-12-23T22:13:00.000Z"
+        },
+        {
+          "id": "l-tS_Xq7gSCBM",
+          "url": "https://www.youtube.com/watch?v=tS_Xq7gSCBM",
+          "title": "Don't Hug Me I'm Scared 5",
+          "author": "Don't Hug Me .I'm Scared",
+          "description": "",
+          "tags": [
+            "dhmis",
+            "puppets",
+            "musical"
+          ],
+          "collection": "c-late-night-tv-oddities",
+          "featured": false,
+          "series": "Don't Hug Me I'm Scared",
+          "watchOrder": 5,
+          "seriesStatus": "complete",
+          "note": "Fifth episode (October 2015). The lesson is food and health.",
+          "createdAt": "2026-12-23T22:14:00.000Z"
+        },
+        {
+          "id": "l-dbL-NSkXnl8",
+          "url": "https://www.youtube.com/watch?v=dbL-NSkXnl8",
+          "title": "Don't Hug Me I'm Scared 6",
+          "author": "Don't Hug Me .I'm Scared",
+          "description": "",
+          "tags": [
+            "dhmis",
+            "puppets",
+            "musical"
+          ],
+          "collection": "c-late-night-tv-oddities",
+          "featured": false,
+          "series": "Don't Hug Me I'm Scared",
+          "watchOrder": 6,
+          "seriesStatus": "complete",
+          "note": "The last web episode (June 2016). Watch the other five first.",
+          "createdAt": "2026-12-23T22:15:00.000Z"
+        },
+        {
+          "id": "l-X6D2XCJUJHY",
+          "url": "https://www.youtube.com/watch?v=X6D2XCJUJHY",
+          "title": "day four.wmv",
+          "author": "Jadusable",
+          "description": "",
+          "tags": [
+            "ben-drowned",
+            "arg",
+            "video-game"
+          ],
+          "collection": "c-found-footage-args",
+          "featured": false,
+          "series": "Ben Drowned",
+          "watchOrder": 1,
+          "seriesStatus": "complete",
+          "note": "Start here (September 2010), and read the post that goes with it on the Jadusable wiki.",
+          "createdAt": "2026-12-23T22:16:00.000Z"
+        },
+        {
+          "id": "l-iGOJmdxdjeA",
+          "url": "https://www.youtube.com/watch?v=iGOJmdxdjeA",
+          "title": "BEN.wmv",
+          "author": "Jadusable",
+          "description": "",
+          "tags": [
+            "ben-drowned",
+            "arg",
+            "video-game"
+          ],
+          "collection": "c-found-footage-args",
+          "featured": false,
+          "series": "Ben Drowned",
+          "watchOrder": 2,
+          "seriesStatus": "complete",
+          "note": "Second video (September 2010). Read its post first.",
+          "createdAt": "2026-12-23T22:17:00.000Z"
+        },
+        {
+          "id": "l-K48QdVhCBfQ",
+          "url": "https://www.youtube.com/watch?v=K48QdVhCBfQ",
+          "title": "DROWNED.wmv",
+          "author": "Jadusable",
+          "description": "",
+          "tags": [
+            "ben-drowned",
+            "arg",
+            "video-game"
+          ],
+          "collection": "c-found-footage-args",
+          "featured": false,
+          "series": "Ben Drowned",
+          "watchOrder": 3,
+          "seriesStatus": "complete",
+          "note": "Third video (September 2010). Read its post first.",
+          "createdAt": "2026-12-23T22:18:00.000Z"
+        },
+        {
+          "id": "l-QE7YUEtpHoY",
+          "url": "https://www.youtube.com/watch?v=QE7YUEtpHoY",
+          "title": "jadusable.wmv",
+          "author": "Jadusable",
+          "description": "",
+          "tags": [
+            "ben-drowned",
+            "arg",
+            "video-game"
+          ],
+          "collection": "c-found-footage-args",
+          "featured": false,
+          "series": "Ben Drowned",
+          "watchOrder": 4,
+          "seriesStatus": "complete",
+          "note": "Fourth video (September 2010). Read its post first.",
+          "createdAt": "2026-12-23T22:19:00.000Z"
+        },
+        {
+          "id": "l-D4VH6Sr-Xxw",
+          "url": "https://www.youtube.com/watch?v=D4VH6Sr-Xxw",
+          "title": "free.wmv",
+          "author": "Jadusable",
+          "description": "",
+          "tags": [
+            "ben-drowned",
+            "arg",
+            "video-game"
+          ],
+          "collection": "c-found-footage-args",
+          "featured": false,
+          "series": "Ben Drowned",
+          "watchOrder": 5,
+          "seriesStatus": "complete",
+          "note": "The end of the first arc (September 2010), 18 seconds long.",
+          "createdAt": "2026-12-23T22:20:00.000Z"
+        }
+      ]
     }
   ]
 }
