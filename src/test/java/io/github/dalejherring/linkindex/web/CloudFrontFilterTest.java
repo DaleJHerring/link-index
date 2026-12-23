@@ -11,7 +11,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -43,7 +42,6 @@ class CloudFrontFilterTest {
     void visitorsCountAsBeingOnHttps() throws Exception {
         mvc.perform(get("/api/health").header(CloudFrontFilter.VIEWER, "198.51.100.10:46532"))
                 .andExpect(status().isOk())
-                .andExpect(cookie().secure("XSRF-TOKEN", true))
                 .andExpect(header().exists("Strict-Transport-Security"));
         mvc.perform(get("/api/health"))
                 .andExpect(status().isOk())

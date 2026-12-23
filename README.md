@@ -32,7 +32,7 @@ With no password set, the app makes one up and prints it in the log at startup.
 ./mvnw test
 ```
 
-91 tests: URL parsing and tag rules, every API endpoint with MockMvc, review flags, the channel check, the YouTube lookup (MockRestServiceServer), the sign-in, lockout and permission rules, the starter catalog and series-gap candidates, and a real-HTTP run of the browser's sign-in flow.
+99 tests: URL parsing and tag rules, every API endpoint with MockMvc, review flags, the channel check, the YouTube lookup (MockRestServiceServer), the sign-in, lockout and permission rules, the starter catalog and series-gap candidates, the skin setting, visitor addresses behind CloudFront, and a real-HTTP run of the browser's sign-in flow.
 
 ## Who can do what
 
