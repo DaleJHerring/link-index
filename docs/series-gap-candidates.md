@@ -1,6 +1,6 @@
 # Series gap candidates
 
-All 16 missing parts now have a video, and **all 16 are on the creators' own channels**, checked on YouTube on December 23, 2026. They load into the app's review queue as pending links, with their series, watch order, collection and note (`candidates` in `src/main/resources/seed/seed.json`): the first nine as one batch, Petscop 4 to 10 as a second. Each batch loads once into new and existing databases; one you delete or reject doesn't come back.
+All 16 missing parts of the first five series now have a video, and **all 16 are on the creators' own channels**, checked on YouTube on December 23, 2026. They load into the app's review queue as pending links, with their series, watch order, collection and note (`candidates` in `src/main/resources/seed/seed.json`): the first nine as one batch, Petscop 4 to 10 as a second. Each batch loads once into new and existing databases; one you delete or reject doesn't come back.
 
 **To approve one:** sign in, open **Pending** and press **Check channel**. The app asks YouTube who uploaded the video, saves that channel and shows YouTube's own title. When the channel is the creator's own (LOCAL58TV, Kane Pixels or Petscop), the flags clear and **Approve** puts it live. A re-upload shows "Other parts of this series come from a different channel": reject it.
 
@@ -33,6 +33,36 @@ Read from the video list of the Petscop channel ([@Petscop](https://www.youtube.
 | 8 | [`XPDbQMGFUL8`](https://www.youtube.com/watch?v=XPDbQMGFUL8) | May 9, 2017 |
 | 9 | [`nogEDJu2Z4c`](https://www.youtube.com/watch?v=nogEDJu2Z4c) | May 24, 2017 |
 | 10 | [`RAM0bcJnijg`](https://www.youtube.com/watch?v=RAM0bcJnijg) | May 31, 2017 |
+
+## Videos for the five newer guides
+
+The guides for The Walten Files, Vita Carnis, Angel Hare, Don't Hug Me I'm Scared and Ben Drowned came with 21 more pending videos, loaded as a third batch. Each was read from the creator's own YouTube channel on December 23, 2026; none was watched. These series have no approved part yet, so the first one you approve in each will show "new channel" until you do. The part number is its place in the guide's watch order, so the gaps in Vita Carnis and Angel Hare are expected.
+
+| Series | Part | Title | Video id | Channel |
+|---|---|---|---|---|
+| The Walten Files | 1 | [The Walten Files 1 - Company Introductory Tape](https://www.youtube.com/watch?v=uShQXE1Dla8) | `uShQXE1Dla8` | The Walten Files |
+| The Walten Files | 2 | [The Walten Files 2 - Relocate Project](https://www.youtube.com/watch?v=iTFnNOL4hwg) | `iTFnNOL4hwg` | The Walten Files |
+| The Walten Files | 3 | [The Walten Files 3 - BunnyFarm](https://www.youtube.com/watch?v=egPO9kUJehU) | `egPO9kUJehU` | The Walten Files |
+| The Walten Files | 4 | [The Walten Files 4 - CyberFun Tech](https://www.youtube.com/watch?v=6gvgYCuQ-n8) | `6gvgYCuQ-n8` | The Walten Files |
+| The Walten Files | 5 | [The Walten Files 5 - Faces of Grief](https://www.youtube.com/watch?v=hROQOKB2IvE) | `hROQOKB2IvE` | The Walten Files |
+| Vita Carnis | 1 | [Vita Carnis - Living Meat Research Documentary - Full Footage](https://www.youtube.com/watch?v=nIuJVtXYEHU) | `nIuJVtXYEHU` | Darian Quilloy |
+| Vita Carnis | 11 | [Vita Carnis - New Beginnings](https://www.youtube.com/watch?v=Yz82IQ7zxCo) | `Yz82IQ7zxCo` | Darian Quilloy |
+| Angel Hare | 1 | [Tape 1 - Were YOU an "Angel Hare" child?](https://www.youtube.com/watch?v=JpJJ6e5tvaE) | `JpJJ6e5tvaE` | The East Patch |
+| Angel Hare | 8 | [Case 1 - Do You Know This Rabbit?](https://www.youtube.com/watch?v=1WmZtAWtQwY) | `1WmZtAWtQwY` | The East Patch |
+| Angel Hare | 14 | [Disc 1 - Cast Down](https://www.youtube.com/watch?v=_EXnxfyXUvg) | `_EXnxfyXUvg` | The East Patch |
+| Don't Hug Me I'm Scared | 1 | [Don't Hug me I'm Scared](https://www.youtube.com/watch?v=9C_HReR_McQ) | `9C_HReR_McQ` | Don't Hug Me .I'm Scared |
+| Don't Hug Me I'm Scared | 2 | [Don't Hug Me I'm Scared 2 - TIME](https://www.youtube.com/watch?v=vtkGtXtDlQA) | `vtkGtXtDlQA` | Don't Hug Me .I'm Scared |
+| Don't Hug Me I'm Scared | 3 | [Don't Hug Me I'm Scared 3](https://www.youtube.com/watch?v=sXOdn6vLCuU) | `sXOdn6vLCuU` | Don't Hug Me .I'm Scared |
+| Don't Hug Me I'm Scared | 4 | [Don't Hug Me I'm Scared 4](https://www.youtube.com/watch?v=G9FGgwCQ22w) | `G9FGgwCQ22w` | Don't Hug Me .I'm Scared |
+| Don't Hug Me I'm Scared | 5 | [Don't Hug Me I'm Scared 5](https://www.youtube.com/watch?v=tS_Xq7gSCBM) | `tS_Xq7gSCBM` | Don't Hug Me .I'm Scared |
+| Don't Hug Me I'm Scared | 6 | [Don't Hug Me I'm Scared 6](https://www.youtube.com/watch?v=dbL-NSkXnl8) | `dbL-NSkXnl8` | Don't Hug Me .I'm Scared |
+| Ben Drowned | 1 | [day four.wmv](https://www.youtube.com/watch?v=X6D2XCJUJHY) | `X6D2XCJUJHY` | Jadusable |
+| Ben Drowned | 2 | [BEN.wmv](https://www.youtube.com/watch?v=iGOJmdxdjeA) | `iGOJmdxdjeA` | Jadusable |
+| Ben Drowned | 3 | [DROWNED.wmv](https://www.youtube.com/watch?v=K48QdVhCBfQ) | `K48QdVhCBfQ` | Jadusable |
+| Ben Drowned | 4 | [jadusable.wmv](https://www.youtube.com/watch?v=QE7YUEtpHoY) | `QE7YUEtpHoY` | Jadusable |
+| Ben Drowned | 5 | [free.wmv](https://www.youtube.com/watch?v=D4VH6Sr-Xxw) | `D4VH6Sr-Xxw` | Jadusable |
+
+Upload dates come from TheTVDB (Vita Carnis, Angel Hare, The Walten Files), Wikipedia (Don't Hug Me I'm Scared, Ben Drowned) and the [Analog Horror Wiki](https://analoghorrorwiki.com/series/the-walten-files) (the Walten Files replacement upload and shorts).
 
 ## Notes on order
 

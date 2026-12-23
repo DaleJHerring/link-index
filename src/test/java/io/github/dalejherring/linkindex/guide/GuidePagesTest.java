@@ -9,6 +9,8 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -24,7 +26,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class GuidePagesTest extends ApiTestSupport {
 
     @ParameterizedTest
-    @ValueSource(strings = {"local58", "gemini-home-entertainment", "backrooms", "marble-hornets", "petscop"})
+    @ValueSource(strings = {"local58", "gemini-home-entertainment", "backrooms", "marble-hornets", "petscop",
+            "walten-files", "vita-carnis", "angel-hare", "dont-hug-me-im-scared", "ben-drowned"})
     void eachGuideArrivesAsReadableHtml(String slug) throws Exception {
         String html = page("/guides/" + slug);
         assertThat(html).contains("<h2>Where to start</h2>", "<h2>Watch order</h2>", "<h2>What it's about</h2>",
@@ -37,15 +40,24 @@ class GuidePagesTest extends ApiTestSupport {
     }
 
     @Test
-    void everySeriesInTheStarterCatalogHasAGuideUnderTheSameName() throws Exception {
+    void everySeriesInTheSeedHasAGuideUnderTheSameName() throws Exception {
         JsonNode seed = json.readTree(new ClassPathResource("seed/seed.json").getInputStream());
         Set<String> series = new TreeSet<>();
         seed.get("links").forEach(l -> series.add(l.get("series").asText()));
+        seed.get("candidates").forEach(b -> b.get("links").forEach(l -> series.add(l.get("series").asText())));
         series.removeAll(Set.of("", "Adult Swim Infomercials")); // one-off shorts
         Set<String> guides = new TreeSet<>();
         read(mvc.perform(get("/api/guides")).andReturn().getResponse().getContentAsString())
                 .forEach(g -> guides.add(g.get("series").asText()));
         assertThat(guides).isEqualTo(series);
+    }
+
+    @Test
+    void everyProductHasAnAmazonNumberAndAppearsOnce() throws Exception {
+        List<String> asins = new ArrayList<>();
+        json.readTree(new ClassPathResource("guides/guides.json").getInputStream())
+                .forEach(g -> g.get("products").forEach(p -> asins.add(p.get("asin").asText())));
+        assertThat(asins).isNotEmpty().doesNotHaveDuplicates().allMatch(a -> a.matches("[0-9A-Z]{10}"));
     }
 
     @Test

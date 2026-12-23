@@ -2,7 +2,7 @@
 
 A curated directory of video links: hand-picked videos sorted into collections and tags, each with its place in the series, the series status and a short curator's note. Visitors browse, search and suggest links; the owner signs in to approve, edit and feature them.
 
-The first catalog is analog horror (LOCAL58, Gemini Home Entertainment, Kane Pixels' Backrooms, Marble Hornets, Petscop), all linked from the creators' own channels.
+The first catalog is analog horror (LOCAL58, Gemini Home Entertainment, Kane Pixels' Backrooms, Marble Hornets, Petscop), all linked from the creators' own channels. Those five have written guides, and so do The Walten Files, Vita Carnis, Angel Hare, Don't Hug Me I'm Scared and Ben Drowned.
 
 **Stack:** Java 21, Spring Boot 3.5, Spring Data JPA, Spring Security, H2, JUnit 5 and MockMvc. The front-end is plain HTML, CSS and JavaScript served by the same app.
 
@@ -22,7 +22,7 @@ $env:LINKINDEX_OWNER_PASSWORD = "choose-a-password"
 .\mvnw.cmd spring-boot:run
 ```
 
-Open http://localhost:8080. An empty database is filled with the 12 starter links. Sixteen videos that fill gaps in the LOCAL58, Backrooms and Petscop series wait in the review queue (**Pending**) of new and existing databases alike, each with its watch order and note; check each one's channel there before approving it. Click **Edit mode** and sign in as `owner` with your password to manage links.
+Open http://localhost:8080. An empty database is filled with the 12 starter links. Thirty-seven videos wait in the review queue (**Pending**) of new and existing databases alike, each with its watch order and note: 16 fill gaps in the LOCAL58, Backrooms and Petscop series, and 21 belong to the five newer guides; check each one's channel there before approving it. Click **Edit mode** and sign in as `owner` with your password to manage links.
 
 With no password set, the app makes one up and prints it in the log at startup.
 
@@ -32,7 +32,7 @@ With no password set, the app makes one up and prints it in the log at startup.
 ./mvnw test
 ```
 
-152 tests: URL parsing and tag rules, every API endpoint with MockMvc, review flags, the channel check, the YouTube lookup (MockRestServiceServer), the sign-in, lockout and permission rules, the starter catalog and series-gap candidates, the skin setting, visitor addresses behind CloudFront, the series guides, tip address checks and QR codes (read back with a scanner), Amazon links and their disclosure, and a real-HTTP run of the browser's sign-in flow.
+158 tests: URL parsing and tag rules, every API endpoint with MockMvc, review flags, the channel check, the YouTube lookup (MockRestServiceServer), the sign-in, lockout and permission rules, the starter catalog and the review-queue candidates, the skin setting, visitor addresses behind CloudFront, the series guides, tip address checks and QR codes (read back with a scanner), Amazon links and their disclosure, and a real-HTTP run of the browser's sign-in flow.
 
 ## Who can do what
 

@@ -74,5 +74,80 @@
       {"asin": "B0BQ8WMLX5", "title": "Inland Empire (Criterion Collection, Blu-ray)", "why": "David Lynch's last feature film. Petscop's creator has named it as an influence."},
       {"asin": "1250159997", "title": "Universal Harvester, by John Darnielle (book)", "why": "Customers at an Iowa video store keep finding someone else's footage on their rentals."}
     ]
+  },
+  {
+    "slug": "walten-files",
+    "series": "The Walten Files",
+    "title": "The Walten Files: where to start and what order to watch",
+    "summary": "A burger restaurant with singing robots, and the family it ruined. All five tapes and where the hidden shorts fit.",
+    "creator": "Martin Walls",
+    "years": "2020 to now",
+    "status": "Still running",
+    "size": "5 main tapes and 9 shorts, about 4 and a quarter hours",
+    "checked": "December 23, 2026",
+    "products": [
+      {"asin": "B08Y4J65JF", "title": "Willy's Wonderland (Blu-ray)", "why": "Nicolas Cage spends a night cleaning a closed family restaurant whose animal robots still move."},
+      {"asin": "133813437X", "title": "Five Nights at Freddy's: The Silver Eyes, by Scott Cawthon and Kira Breed-Wrisley (book)", "why": "The first novel from the game series that The Walten Files began as a tribute to."}
+    ]
+  },
+  {
+    "slug": "vita-carnis",
+    "series": "Vita Carnis",
+    "title": "Vita Carnis: where to start and what order to watch",
+    "summary": "A nature documentary about living meat, and a world that learned to put up with it. Where to start and what to skip.",
+    "creator": "Darian Quilloy",
+    "years": "2022 to now",
+    "status": "Still running",
+    "size": "2 seasons, 16 videos in this guide",
+    "checked": "December 23, 2026",
+    "products": [
+      {"asin": "1982150920", "title": "Tender Is the Flesh, by Agustina Bazterrica (book)", "why": "A novel about a society that has made something unthinkable about meat perfectly legal and polite."},
+      {"asin": "1806770024", "title": "All Tomorrows, by C. M. Kosemen (book)", "why": "An illustrated natural history of what humans turn into over the next billion years."}
+    ]
+  },
+  {
+    "slug": "angel-hare",
+    "series": "Angel Hare",
+    "title": "Angel Hare: where to start and what order to watch",
+    "summary": "A cartoon rabbit who seems to remember one viewer. Three short seasons, with the bonus videos in their places.",
+    "creator": "Hannah and Rachel Mangan (The East Patch)",
+    "years": "2022 to 2024, with extras since",
+    "status": "Complete",
+    "size": "19 main videos and 6 bonus ones, under 2 hours",
+    "checked": "December 23, 2026",
+    "products": [
+      {"asin": "B0HMCSTXSN", "title": "I Saw the TV Glow (Blu-ray)", "why": "Two teenagers love the same late-night show, and it won't stay on the screen."},
+      {"asin": "0593359283", "title": "Mister Magic, by Kiersten White (book)", "why": "The grown-up cast of a children's show that left no recordings behind go back to find out why."}
+    ]
+  },
+  {
+    "slug": "dont-hug-me-im-scared",
+    "series": "Don't Hug Me I'm Scared",
+    "title": "Don't Hug Me I'm Scared: where to start and what order to watch",
+    "summary": "Three puppets, six songs and a lesson that goes wrong every time. The web series, the TV series and where to see both.",
+    "creator": "Becky Sloan, Joe Pelling and Baker Terry",
+    "years": "2011 to 2016, with a 2022 TV series",
+    "status": "Complete",
+    "size": "6 web episodes, about 33 minutes, and 6 TV episodes",
+    "checked": "December 23, 2026",
+    "products": [
+      {"asin": "B0BNW5PPQ7", "title": "Mad God (Blu-ray)", "why": "Phil Tippett's handmade stop-motion descent into a ruined world. No songs, and far grimmer."},
+      {"asin": "0593201272", "title": "How to Sell a Haunted House, by Grady Hendrix (book)", "why": "A brother and sister clear out their late parents' home, and the puppets object."}
+    ]
+  },
+  {
+    "slug": "ben-drowned",
+    "series": "Ben Drowned",
+    "title": "Ben Drowned: where to start and what order to watch",
+    "summary": "A second-hand Zelda cartridge with somebody still in it. What to read, what to watch and which parts to skip.",
+    "creator": "Alexander D. Hall (Jadusable)",
+    "years": "2010 to 2011, and 2020",
+    "status": "Complete",
+    "size": "3 arcs, with 5 videos in the first",
+    "checked": "December 23, 2026",
+    "products": [
+      {"asin": "B0FG897RFW", "title": "The Legend of Zelda: Majora's Mask, by Gabe Durham (Kindle book)", "why": "The story of how the strangest Zelda game was made, from Boss Fight Books."},
+      {"asin": "B0HB5K6ZLL", "title": "Ringu (4K)", "why": "Hideo Nakata's 1998 film about a videotape that kills whoever watches it, and a girl in a well."}
+    ]
   }
 ]

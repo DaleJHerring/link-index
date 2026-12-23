@@ -75,8 +75,8 @@ public class GuidePages {
                 """.formatted(path(g), esc(name(g)), esc(g.summary()), esc(g.creator()), esc(g.years()), esc(g.status())))
                 .collect(Collectors.joining());
         return page.render(new SitePage.Content(HttpStatus.OK, "/guides", "Analog horror series guides",
-                "Where to start, what order to watch and what to know first, for LOCAL58, Gemini Home Entertainment, "
-                        + "Kane Pixels' Backrooms, Marble Hornets and Petscop.",
+                "Where to start, what order to watch and what to know first, for series from LOCAL58, "
+                        + "Petscop and Marble Hornets to The Walten Files and Ben Drowned.",
                 """
                 <div class="prose">
                   <h1>Series guides</h1>
