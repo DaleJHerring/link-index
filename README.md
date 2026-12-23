@@ -32,7 +32,7 @@ With no password set, the app makes one up and prints it in the log at startup.
 ./mvnw test
 ```
 
-99 tests: URL parsing and tag rules, every API endpoint with MockMvc, review flags, the channel check, the YouTube lookup (MockRestServiceServer), the sign-in, lockout and permission rules, the starter catalog and series-gap candidates, the skin setting, visitor addresses behind CloudFront, and a real-HTTP run of the browser's sign-in flow.
+152 tests: URL parsing and tag rules, every API endpoint with MockMvc, review flags, the channel check, the YouTube lookup (MockRestServiceServer), the sign-in, lockout and permission rules, the starter catalog and series-gap candidates, the skin setting, visitor addresses behind CloudFront, the series guides, tip address checks and QR codes (read back with a scanner), Amazon links and their disclosure, and a real-HTTP run of the browser's sign-in flow.
 
 ## Who can do what
 
@@ -44,7 +44,7 @@ With no password set, the app makes one up and prints it in the log at startup.
 | See the pending and rejected queue | No (401) | Yes |
 | Edit, approve, reject, feature, delete links | No (401) | Yes |
 | Add, rename, reorder, delete collections | No (401) | Yes |
-| Change site name, tagline, accent, skin | No (401) | Yes |
+| Change site name, tagline, accent, skin, tip addresses, Amazon tag | No (401) | Yes |
 
 The owner signs in with a session cookie (`POST /api/auth/login`, form fields `username` and `password`) and signs out with `POST /api/auth/logout`. `GET /api/auth/me` answers `{"owner": true|false, "username": ...}`.
 
@@ -73,6 +73,7 @@ POST   /api/collections                 -> 201 Collection  (owner)
 PATCH  /api/collections/{id}            -> Collection      (owner)
 DELETE /api/collections/{id}            -> 204             (owner)
 GET    /api/tags                        -> [{"tag":"...","count":n}]
+GET    /api/guides                      -> [{"series","url"}]
 GET    /api/settings                    -> Settings
 PUT    /api/settings                    -> Settings        (owner)
 GET    /api/video-info?url=             -> {"found":true,"title","author","provider","videoId"} or {"found":false}
@@ -85,8 +86,8 @@ Link       = {id, url, provider: youtube|vimeo|other, videoId, title, author, de
               series, watchOrder (0 = none), seriesStatus: ongoing|complete|hiatus|standalone|"",
               note (max 500 chars), flags[], channelCheckedAt (null until checked)}
 Collection = {id, name, description, order}
-Settings   = {siteName, tagline, accent, skin: broadcast|halcyon}
-             (a PUT without skin leaves it as it is)
+Settings   = {siteName, tagline, accent, skin: broadcast|halcyon, tipBtc, tipEth, tipLtc, amazonTag}
+             (a PUT without skin, a tip address or the tag leaves that one as it is; "" takes it off)
 ```
 
 Errors are JSON: `{"error": "bad_request", "message": "Use a full address that starts with https://"}`. The front-end shows `message` as is.
@@ -97,11 +98,14 @@ Errors are JSON: `{"error": "bad_request", "message": "Use a full address that s
 src/main/java/io/github/dalejherring/linkindex/
   link/         Link entity, URL parsing, service, controller
   collection/   collections
-  settings/     site name, tagline, accent, skin
+  settings/     site name, tagline, accent, skin, tip addresses, Amazon tag
+  guide/        series guide pages, privacy page, sitemap and robots.txt
+  support/      tip addresses, their checks, QR codes and the Support page
   security/     owner account, sign-in, CSRF, who-can-do-what rules
   seed/         loads the starter catalog into an empty database, and series-gap candidates into the review queue once
   web/          the front-end page with its skin, health check, error format, ids, CloudFront headers
 src/main/resources/static/   the front-end (index.html, app.css, app.js)
+src/main/resources/guides/   the guides: facts and products in guides.json, one HTML file of writing each
 src/main/resources/seed/     starter catalog and series-gap candidates (seed.json)
 deploy/                      AWS template and the script that runs it
 ```
@@ -109,6 +113,16 @@ deploy/                      AWS template and the script that runs it
 ## Skins
 
 **Settings > Skin** picks the site's look: `broadcast` (late-night TV, always dark) or `halcyon` (periwinkle and silver, light or dark to match the visitor's device). The accent colour works with both. To add a third: a block in `app.css` like Halcyon's, a line in `SKINS` in `app.js`, and its name in `SiteSettings.SKINS`.
+
+## Pages the server writes
+
+`/guides`, `/guides/{series}`, `/support` and `/privacy` arrive as finished HTML, so search engines and visitors without JavaScript can read them. `/sitemap.xml` and `/robots.txt` point search engines at the guides.
+
+**To change a guide**, edit its file in `src/main/resources/guides/`. To add one, add an entry to `guides.json` and an HTML file named after its `slug`. `series` must match the series name on the links, because the guide lists the index's own approved videos of that series. Keep each guide worth reading without its videos: YouTube's rules for pages that carry ads depend on it.
+
+**Crypto tips:** Settings > Crypto tips takes public receiving addresses for Bitcoin, Ethereum and Litecoin. With none saved, there is no Support page or link to it. These three were picked because their addresses carry a checksum, so a wrong character is refused instead of losing a tip. Private keys and recovery phrases are refused in the browser before anything is sent, and again on the server. Imports never change the addresses or the Amazon tag.
+
+**Amazon links:** the guides link to Amazon.com products by number (ASIN). With an Associates tag in Settings, the links carry it and Amazon's required sentence shows above them. Without one, they are plain links and nothing claims to earn. There are no prices, pictures or ratings, because Amazon limits how those may be shown.
 
 ## Docs
 

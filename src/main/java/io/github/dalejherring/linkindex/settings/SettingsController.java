@@ -1,5 +1,6 @@
 package io.github.dalejherring.linkindex.settings;
 
+import io.github.dalejherring.linkindex.support.Coin;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -29,7 +30,16 @@ public class SettingsController {
 
             /* left out: the skin stays as it is, so callers from before skins keep working */
             @Pattern(regexp = SiteSettings.SKINS, message = "Skin must be broadcast or halcyon.")
-            String skin
+            String skin,
+
+            /* left out: stays as it is; empty: taken off the site. Checked by Coin, which gives the reason. */
+            String tipBtc,
+            String tipEth,
+            String tipLtc,
+
+            @Pattern(regexp = "\\s*|\\s*[A-Za-z0-9][A-Za-z0-9-]{0,40}-20\\s*",
+                    message = "An Amazon.com Associates tag looks like yourname-20.")
+            String amazonTag
     ) {
     }
 
@@ -53,6 +63,10 @@ public class SettingsController {
         s.setTagline(req.tagline() == null ? "" : req.tagline().trim());
         s.setAccent(req.accent() == null ? "" : req.accent().toLowerCase(Locale.ROOT));
         if (req.skin() != null) s.setSkin(req.skin());
+        if (req.tipBtc() != null) s.setTipBtc(Coin.BTC.check(req.tipBtc()));
+        if (req.tipEth() != null) s.setTipEth(Coin.ETH.check(req.tipEth()));
+        if (req.tipLtc() != null) s.setTipLtc(Coin.LTC.check(req.tipLtc()));
+        if (req.amazonTag() != null) s.setAmazonTag(req.amazonTag().trim());
         return repository.save(s);
     }
 }

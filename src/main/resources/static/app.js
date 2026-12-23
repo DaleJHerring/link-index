@@ -16,7 +16,7 @@ const num = n => Number(n || 0).toLocaleString('en-US');
 const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
 const arr = v => Array.isArray(v) ? v : [];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DEFAULTS = { siteName: 'Link Index', tagline: 'Hand-picked videos, organized.', accent: '', skin: 'broadcast' };
+const DEFAULTS = { siteName: 'Link Index', tagline: 'Hand-picked videos, organized.', accent: '', skin: 'broadcast', tipBtc: '', tipEth: '', tipLtc: '', amazonTag: '' };
 /* the looks app.css draws; accent is each one's own colour, for the colour picker to start from */
 const SKINS = {
   broadcast: { name: 'Broadcast', hint: 'late-night TV', accent: '#f2c230' },
@@ -161,7 +161,10 @@ function normSettings(d) {
     siteName: String(d.siteName || '').trim() || DEFAULTS.siteName,
     tagline: d.tagline == null ? DEFAULTS.tagline : String(d.tagline),
     accent: /^#[0-9a-f]{6}$/i.test(d.accent || '') ? String(d.accent).toLowerCase() : '',
-    skin: Object.hasOwn(SKINS, d.skin) ? d.skin : DEFAULTS.skin
+    skin: Object.hasOwn(SKINS, d.skin) ? d.skin : DEFAULTS.skin,
+    // only the Spring Boot backend keeps these; the server checks them and draws the pages that use them
+    tipBtc: String(d.tipBtc || ''), tipEth: String(d.tipEth || ''), tipLtc: String(d.tipLtc || ''),
+    amazonTag: String(d.amazonTag || '')
   };
 }
 const LINK_FIELDS = ['url', 'provider', 'videoId', 'title', 'author', 'description', 'tags', 'collection', 'featured', 'series', 'watchOrder', 'seriesStatus', 'note'];
@@ -255,13 +258,15 @@ function RestStore() {
   async function load() {
     const me = await api('GET', '/api/auth/me').catch(() => null);
     store.owner = !!(me && me.owner);
-    const [s, cols, ok, pend] = await Promise.all([
+    const [s, cols, ok, guides, pend] = await Promise.all([
       api('GET', '/api/settings').catch(() => null),
       api('GET', '/api/collections'),
       api('GET', '/api/links?status=approved&sort=new'),
+      api('GET', '/api/guides').catch(() => null),
       // the review queue is owner-only; visitors don't ask for it
       store.owner ? api('GET', '/api/links?status=pending&sort=new').catch(() => null) : null
     ]);
+    store.guides = new Map(arr(guides).map(g => [String(g.series).toLowerCase(), String(g.url)]));
     st.settings = normSettings(s);
     st.collections = arr(cols).map(c => normCol(c));
     st.links = [...arr(ok && ok.items), ...arr(pend && pend.items)].map(l => normLink(l));
@@ -271,6 +276,8 @@ function RestStore() {
     kind: 'rest', canEmbed: true,
     /* true once the owner has signed in; only then can links, collections and settings change */
     owner: false,
+    /* series name in small letters -> address of its written guide */
+    guides: new Map(),
     async start(e) { emit = e; await load(); },
     async signIn(username, password) {
       await api('POST', '/api/auth/login', undefined, { username, password });
@@ -591,7 +598,11 @@ function renderHeader() {
   document.body.classList.toggle('editing', ui.edit);
   const n = approved().length, c = data.collections.length;
   $('#foot-note').textContent = ui.loading || ui.error || !n ? '' : `${data.settings.siteName}: ${plural(n, 'video', 'videos')} in ${plural(c, 'collection', 'collections')}.`;
-  $('.foot').hidden = !$('#foot-note').textContent;
+  // the guides, Support and Privacy pages are the Spring Boot backend's
+  const s = data.settings, rest = !store || store.kind === 'rest';
+  $('#guides-link').hidden = $('#privacy-link').hidden = !rest;
+  $('#support-link').hidden = !rest || !(s.tipBtc || s.tipEth || s.tipLtc);
+  $('.foot').hidden = !rest && !$('#foot-note').textContent;
 }
 function renderOwner() {
   const o = $('#owner');
@@ -718,6 +729,7 @@ function setMsg(id, text, ok) { const m = document.getElementById(id); if (m) { 
 function detailView(l) {
   const site = l.provider === 'youtube' ? 'YouTube' : l.provider === 'vimeo' ? 'Vimeo' : (hostOf(l.url) || 'the site');
   const href = safeUrl(l.url);
+  const guide = store.guides && l.series ? store.guides.get(l.series.toLowerCase()) : '';
   const canPlay = store.canEmbed && ((l.provider === 'youtube' && YT_ID.test(l.videoId)) || (l.provider === 'vimeo' && /^\d+$/.test(l.videoId)));
   const facts = [
     colName(l.collection) ? ['Collection', esc(colName(l.collection))] : null,
@@ -737,6 +749,7 @@ function detailView(l) {
     <div class="acts">
       ${href ? `<a class="btn primary" id="watch" href="${esc(href)}" target="_blank" rel="noopener" data-watch="${esc(l.id)}">Watch on ${esc(site)}${ICON.out}</a>` : '<p class="msg">This link cannot be opened because it does not use https.</p>'}
       <button class="btn" type="button" data-act="copy" data-id="${esc(l.id)}">Copy link</button>
+      ${guide ? `<a class="btn" href="${esc(guide)}">Series guide</a>` : ''}
     </div>
     <p class="msg" id="d-msg" role="status"></p>
     <label class="sr" for="d-url">Video address</label>
@@ -1003,6 +1016,7 @@ function settingsView() {
       <select id="s-skin">${Object.entries(SKINS).map(([k, v]) => `<option value="${k}"${k === s.skin ? ' selected' : ''}>${esc(v.name)}: ${esc(v.hint)}</option>`).join('')}</select></div>
     <div class="field"><label for="s-accent">Accent colour</label>
       <div class="inline"><input id="s-accent" type="color" value="${esc(s.accent || SKINS[s.skin].accent)}"><label class="check" for="s-def"><input id="s-def" type="checkbox"${s.accent ? '' : ' checked'}><span>Use the skin's own colour</span></label></div></div>
+    ${store.kind === 'rest' ? moneyFields(s) : ''}
     <p class="msg err" id="s-msg" role="alert"></p>
     <div class="acts"><button class="btn primary" type="submit" id="s-submit">Save settings</button><button class="btn" type="button" data-close>Cancel</button></div>
   </form>`;
@@ -1053,9 +1067,36 @@ function refreshPanel() {
 }
 function fillBars() { $$('#dlg .fill[data-w]').forEach(f => { f.style.width = f.dataset.w + '%'; }); }
 
+/* tips and Amazon links: public addresses only. The server has the last word (Coin.java); this check comes first
+   so that a private key pasted by mistake never leaves the browser. Keep the patterns the same in both. */
+const TIPS = { tipBtc: ['Bitcoin', 'starts with bc1, 1 or 3'], tipEth: ['Ethereum', 'starts with 0x'], tipLtc: ['Litecoin', 'starts with ltc1, L or M'] };
+const SECRETS = [/[\p{L}\p{N}_]+(?:[^\p{L}\p{N}_]+[\p{L}\p{N}_]+){4,}/u, /^(0x)?[0-9a-f]{64}$/i, /^[5KLT6][1-9A-HJ-NP-Za-km-z]{50,51}$/, /^([a-z]prv|ltpv|mtpv|[a-z]pub|ltub|mtub)[0-9a-z]{50,}$/i];
+const looksSecret = v => SECRETS.some(rx => rx.test(v));
+const SECRET_MSG = "That looks like a private key or recovery phrase. It was not sent or saved, and the box is cleared. Never paste one anywhere: whoever has it can take everything in the wallet. Use the public address from your wallet's Receive screen.";
+function moneyFields(s) {
+  return `<fieldset class="curate"><legend>Crypto tips</legend>
+      <p class="note">Public receiving addresses only, from your wallet's Receive screen. Never paste a private key or recovery phrase here. A box left empty shows nothing on the site. Use a wallet kept just for tips: anyone can look up the balance and history of a posted address.</p>
+      ${Object.entries(TIPS).map(([k, [name, hint]]) => `<div class="field"><label for="s-${k}">${name} address</label>
+        <input id="s-${k}" type="text" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(s[k])}" placeholder="${hint}"></div>`).join('')}
+    </fieldset>
+    <fieldset class="curate"><legend>Amazon links</legend>
+      <div class="field"><label for="s-amazonTag">Amazon Associates tag</label>
+        <input id="s-amazonTag" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(s.amazonTag)}" placeholder="yourname-20">
+        <p class="note">Leave it empty until Amazon gives you one. With a tag, the guides' Amazon links earn a commission and say so.</p></div>
+    </fieldset>`;
+}
 async function saveSettings(form) {
   const btn = $('#s-submit');
-  const next = normSettings({ siteName: $('#s-name').value.trim(), tagline: $('#s-tag').value.trim(), accent: $('#s-def').checked ? '' : $('#s-accent').value, skin: $('#s-skin').value });
+  setMsg('s-msg', '');
+  const money = {};
+  for (const k of [...Object.keys(TIPS), 'amazonTag']) {
+    const i = $('#s-' + k);
+    if (!i) continue;
+    const v = i.value.trim();
+    if (looksSecret(v)) { i.value = ''; setMsg('s-msg', SECRET_MSG); i.focus(); return; }
+    money[k] = v;
+  }
+  const next = normSettings({ ...data.settings, ...money, siteName: $('#s-name').value.trim(), tagline: $('#s-tag').value.trim(), accent: $('#s-def').checked ? '' : $('#s-accent').value, skin: $('#s-skin').value });
   if (!$('#s-name').value.trim()) { setMsg('s-msg', 'The site needs a name.'); $('#s-name').focus(); return; }
   if (!Object.keys(diff(data.settings, next)).length) { closeDialog(); return; }
   btn.disabled = true;
@@ -1108,7 +1149,9 @@ async function importJson(text) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('Expected an object with settings, collections and links.');
   const res = { added: 0, updated: 0, same: 0, skipped: 0, cols: 0 };
   if (obj.settings && typeof obj.settings === 'object') {
-    const next = normSettings({ ...data.settings, ...obj.settings });
+    // an import never changes where tips and commissions go: that takes the owner typing it in Settings
+    const { tipBtc, tipEth, tipLtc, amazonTag } = data.settings;
+    const next = normSettings({ ...data.settings, ...obj.settings, tipBtc, tipEth, tipLtc, amazonTag });
     if (Object.keys(diff(data.settings, next)).length) await store.saveSettings(next);
   }
   const colMap = new Map();
