@@ -141,7 +141,7 @@
       "featured": true,
       "series": "Backrooms (Kane Pixels)",
       "watchOrder": 5,
-      "seriesStatus": "complete",
+      "seriesStatus": "ongoing",
       "note": "Part 5 (February 2022), an Async Research training film. Start with The Backrooms (Found Footage), the first upload, for context.",
       "createdAt": "2026-12-13T21:55:00.000Z"
     },
@@ -160,8 +160,8 @@
       "featured": false,
       "series": "Backrooms (Kane Pixels)",
       "watchOrder": 6,
-      "seriesStatus": "complete",
-      "note": "Part 6 (February 2022). Watch it directly after Informational Video. The full run is 19 parts, ending in August 2026.",
+      "seriesStatus": "ongoing",
+      "note": "Part 6 (February 2022). Watch it directly after Informational Video. The channel lists 19 parts so far, the newest from August 2026.",
       "createdAt": "2026-12-13T21:54:00.000Z"
     },
     {
@@ -317,7 +317,7 @@
           "featured": false,
           "series": "Backrooms (Kane Pixels)",
           "watchOrder": 1,
-          "seriesStatus": "complete",
+          "seriesStatus": "ongoing",
           "note": "The first upload (January 2022) and the start of the series. Watch it before every other part.",
           "createdAt": "2026-12-16T12:02:00.000Z"
         },
@@ -336,7 +336,7 @@
           "featured": false,
           "series": "Backrooms (Kane Pixels)",
           "watchOrder": 2,
-          "seriesStatus": "complete",
+          "seriesStatus": "ongoing",
           "note": "Part 2 (January 2022). Watch it right after The Backrooms (Found Footage).",
           "createdAt": "2026-12-16T12:03:00.000Z"
         },
@@ -355,7 +355,7 @@
           "featured": false,
           "series": "Backrooms (Kane Pixels)",
           "watchOrder": 3,
-          "seriesStatus": "complete",
+          "seriesStatus": "ongoing",
           "note": "Part 3 (January 2022). Watch it after The Third Test.",
           "createdAt": "2026-12-16T12:04:00.000Z"
         },
@@ -374,7 +374,7 @@
           "featured": false,
           "series": "Backrooms (Kane Pixels)",
           "watchOrder": 4,
-          "seriesStatus": "complete",
+          "seriesStatus": "ongoing",
           "note": "Part 4 (January 2022). Watch it after First Contact; Informational Video, part 5, comes next.",
           "createdAt": "2026-12-16T12:05:00.000Z"
         },

@@ -1,0 +1,78 @@
+[
+  {
+    "slug": "local58",
+    "series": "LOCAL58",
+    "title": "LOCAL58: where to start and what order to watch",
+    "summary": "A hijacked small-town TV station, one broadcast at a time. This is the series that named analog horror.",
+    "creator": "Kris Straub",
+    "years": "2015 to now",
+    "status": "Still running",
+    "size": "12 tapes in this guide, plus shorter ones",
+    "checked": "December 23, 2026",
+    "products": [
+      {"asin": "B0CC6MS2KD", "title": "Videodrome (Criterion Collection, 4K)", "why": "David Cronenberg's 1983 film about a TV signal that changes whoever watches it."},
+      {"asin": "B09GJKXWBS", "title": "Broadcast Signal Intrusion (disc)", "why": "A video archivist finds a pirate broadcast hidden on old tapes and can't leave it alone."},
+      {"asin": "1504063880", "title": "Experimental Film, by Gemma Files (book)", "why": "A film critic traces a lost silent movie, and what was in it finds her."}
+    ]
+  },
+  {
+    "slug": "gemini-home-entertainment",
+    "series": "Gemini Home Entertainment",
+    "title": "Gemini Home Entertainment: where to start and what order to watch",
+    "summary": "Nature videos and safety tapes from a company that knows what's coming. One story, told in order.",
+    "creator": "Remy Abode",
+    "years": "2019 to now",
+    "status": "Still running",
+    "size": "15 main tapes and 4 Library tapes",
+    "checked": "December 23, 2026",
+    "products": [
+      {"asin": "B098Z28MSY", "title": "The Thing (1982, 4K and Blu-ray)", "why": "John Carpenter's film about something that copies people. The creator has named it as an influence."},
+      {"asin": "0374104093", "title": "Annihilation, by Jeff VanderMeer (book)", "why": "A survey team walks into a wilderness that is quietly rewriting everything in it."}
+    ]
+  },
+  {
+    "slug": "backrooms",
+    "series": "Backrooms (Kane Pixels)",
+    "title": "Kane Pixels' Backrooms: where to start and what order to watch",
+    "summary": "Every main video in order, how the 2026 film fits in, and where to begin if the film sent you here.",
+    "creator": "Kane Parsons (Kane Pixels)",
+    "years": "2022 to now",
+    "status": "Still running",
+    "size": "19 main videos, from 90 seconds to 45 minutes",
+    "checked": "December 23, 2026",
+    "products": [
+      {"asin": "B0HJXDZKYD", "title": "Backrooms (2026, 4K)", "why": "The A24 film, directed by the series' own creator."},
+      {"asin": "0375703764", "title": "House of Leaves, by Mark Z. Danielewski (book)", "why": "A house that measures bigger inside than out, and the people who go in with cameras."}
+    ]
+  },
+  {
+    "slug": "marble-hornets",
+    "series": "Marble Hornets",
+    "title": "Marble Hornets: where to start and what order to watch",
+    "summary": "Five years of found tapes, 87 entries and one tall figure. How to watch it without getting lost.",
+    "creator": "Troy Wagner, Joseph DeLage and Tim Sutton",
+    "years": "2009 to 2014, with a 2025 follow-up",
+    "status": "Complete",
+    "size": "87 entries in 3 seasons",
+    "checked": "December 23, 2026",
+    "products": [
+      {"asin": "B003Y5H59M", "title": "The Blair Witch Project (Blu-ray)", "why": "The 1999 film that made lost camera footage frightening. Marble Hornets starts from the same idea."},
+      {"asin": "B00XIENKFW", "title": "Always Watching: A Marble Hornets Story (disc)", "why": "The 2015 spin-off film, with Doug Jones as the Operator. An extra, not a continuation."}
+    ]
+  },
+  {
+    "slug": "petscop",
+    "series": "Petscop",
+    "title": "Petscop: where to start and what order to watch",
+    "summary": "A recording of a 1997 game that never existed. All 24 parts, where to pause, and what to know first.",
+    "creator": "Tony Domenico",
+    "years": "2017 to 2019",
+    "status": "Complete",
+    "size": "24 parts",
+    "checked": "December 23, 2026",
+    "products": [
+      {"asin": "B0BQ8WMLX5", "title": "Inland Empire (Criterion Collection, Blu-ray)", "why": "David Lynch's last feature film. Petscop's creator has named it as an influence."},
+      {"asin": "1250159997", "title": "Universal Harvester, by John Darnielle (book)", "why": "Customers at an Iowa video store keep finding someone else's footage on their rentals."}
+    ]
+  }
+]

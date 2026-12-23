@@ -43,6 +43,12 @@
       <artifactId>h2</artifactId>
       <scope>runtime</scope>
     </dependency>
+    <!-- draws the QR codes on the Support page, so no outside service sees who looks at them -->
+    <dependency>
+      <groupId>com.google.zxing</groupId>
+      <artifactId>core</artifactId>
+      <version>3.5.3</version>
+    </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>
