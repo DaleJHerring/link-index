@@ -25,7 +25,11 @@ public class SettingsController {
             String tagline,
 
             @Pattern(regexp = "|#[0-9a-fA-F]{6}", message = "Accent must be a color like #ffcc00, or empty.")
-            String accent
+            String accent,
+
+            /* left out: the skin stays as it is, so callers from before skins keep working */
+            @Pattern(regexp = SiteSettings.SKINS, message = "Skin must be broadcast or halcyon.")
+            String skin
     ) {
     }
 
@@ -48,6 +52,7 @@ public class SettingsController {
         s.setSiteName(name.isEmpty() ? SiteSettings.DEFAULT_NAME : name);
         s.setTagline(req.tagline() == null ? "" : req.tagline().trim());
         s.setAccent(req.accent() == null ? "" : req.accent().toLowerCase(Locale.ROOT));
+        if (req.skin() != null) s.setSkin(req.skin());
         return repository.save(s);
     }
 }

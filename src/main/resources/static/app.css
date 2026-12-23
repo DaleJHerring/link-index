@@ -1,4 +1,4 @@
-/* Link Index: late-night broadcast. Dead-air black, phosphor text, SMPTE bars, emergency-alert yellow (accent overridable in settings). */
+/* Link Index. Shared layout and controls first, then the skins: Broadcast (late-night TV) and Halcyon (periwinkle and silver). */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#d9c5a0, #2a2219);
@@ -294,8 +294,13 @@ a.src:hover { color: var(--ink); }
 .two { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 12px; }
 @media (max-width: 460px) { .two { grid-template-columns: 1fr; } }
 
-/* ===== Analog horror broadcast theme ===== */
-:root, :root[data-theme=light], :root[data-theme=dark] {
+/* ===== Skins =====
+   <html data-skin> picks one (Settings > Skin). Everything above is shared. Each skin sets the colour
+   variables, then its own shapes inside :where(...), which adds no specificity: a skin's rule beats a
+   shared rule of the same weight because it comes later, and never beats a more specific one. */
+
+/* ===== Skin: Broadcast. The default, and what shows when no skin is set ===== */
+:root:not([data-skin=halcyon]) {
   color-scheme: dark;
   --bg: #0b0c0a; --paper: #141612; --field: #0e100d;
   --ink: #e9e6d8; --muted: #a8a593; --line: rgb(233 230 216 / .16);
@@ -303,51 +308,112 @@ a.src:hover { color: var(--ink); }
   --danger: #ff7a6b; --ok: #86dca2;
   --mono: "VT323", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
-body { background: var(--bg) radial-gradient(120% 80% at 50% 0%, #161a15 0%, var(--bg) 60%) fixed; }
-/* scanlines + vignette over everything; never catches clicks */
-body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 80; }
-body::before { background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0) 0 2px, rgb(0 0 0 / .22) 2px 3px); mix-blend-mode: multiply; }
-body::after { background: radial-gradient(ellipse at center, transparent 58%, rgb(0 0 0 / .55) 100%); }
-
-.top { border-bottom: 0; padding-bottom: 30px;
-  background: linear-gradient(90deg, #c0c0c0 0 14.28%, #c0c000 0 28.57%, #00c0c0 0 42.85%, #00c000 0 57.14%, #c000c0 0 71.42%, #c00000 0 85.71%, #0000c0 0) bottom / 100% 8px no-repeat; }
-h1 { text-transform: uppercase; letter-spacing: .03em; font-stretch: 72%;
-  text-shadow: 2px 0 rgb(255 20 70 / .55), -2px 0 rgb(0 210 255 / .5); animation: flicker 7s infinite steps(1); }
 @keyframes flicker { 0%, 96%, 100% { opacity: 1; } 97% { opacity: .72; } 98% { opacity: 1; } 99% { opacity: .85; } }
-#tagline { font: 400 22px/1.2 var(--mono); color: var(--muted); }
-#tagline::before { content: "\25B6  PLAY  "; color: var(--accent); }
-h2 { text-transform: uppercase; letter-spacing: .04em; }
-h2::before { content: "\25A0 "; color: var(--danger); font-size: .7em; vertical-align: .15em; }
+:where(:root:not([data-skin=halcyon])) {
+  body { background: var(--bg) radial-gradient(120% 80% at 50% 0%, #161a15 0%, var(--bg) 60%) fixed; }
+  /* scanlines + vignette over everything; never catches clicks */
+  body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 80; }
+  body::before { background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0) 0 2px, rgb(0 0 0 / .22) 2px 3px); mix-blend-mode: multiply; }
+  body::after { background: radial-gradient(ellipse at center, transparent 58%, rgb(0 0 0 / .55) 100%); }
 
-/* boxy broadcast controls with tape-deck labels */
-.btn, .chip, .seg, .toggle { border-radius: 3px; }
-.btn, .chip, .seg button { font-family: var(--mono); font-size: 21px; font-weight: 400; letter-spacing: .03em; text-transform: uppercase; }
-.btn.sm { font-size: 19px; }
-.chip span { font: 400 18px/1 var(--mono); }
-.chip.tag { font-size: 19px; text-transform: lowercase; }
-.search kbd { font-family: var(--mono); font-size: 17px; border-radius: 2px; }
-input[type=text], input[type=search], input[type=url], input[type=number], input[type=password], select, textarea { border-radius: 3px; }
-#count, .by, .cur, .todo, .st, .foot, .facts dt { font-family: var(--mono); letter-spacing: .02em; }
-#count { font-size: 21px; }
-.by { font-size: 19px; }
-.cur { font-size: 19px; }
-.st { font-size: 16px; font-weight: 400; border-radius: 2px; }
-.todo { font-size: 18px; font-weight: 400; }
+  .top { border-bottom: 0; padding-bottom: 30px;
+    background: linear-gradient(90deg, #c0c0c0 0 14.28%, #c0c000 0 28.57%, #00c0c0 0 42.85%, #00c000 0 57.14%, #c000c0 0 71.42%, #c00000 0 85.71%, #0000c0 0) bottom / 100% 8px no-repeat; }
+  h1 { text-transform: uppercase; letter-spacing: .03em; font-stretch: 72%;
+    text-shadow: 2px 0 rgb(255 20 70 / .55), -2px 0 rgb(0 210 255 / .5); animation: flicker 7s infinite steps(1); }
+  #tagline { font: 400 22px/1.2 var(--mono); color: var(--muted); }
+  #tagline::before { content: "\25B6  PLAY  "; color: var(--accent); }
+  h2 { text-transform: uppercase; letter-spacing: .04em; }
+  h2::before { content: "\25A0 "; color: var(--danger); font-size: .7em; vertical-align: .15em; }
 
-/* cards as tapes on a dark shelf */
-.card, .fcard { border-radius: 4px; background: linear-gradient(180deg, #171a15, var(--paper)); }
-.card:hover, .fcard:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 22px rgb(242 194 48 / .16); }
-.cover { border-radius: 2px; filter: saturate(.55) contrast(1.12) brightness(.92); }
-.cover::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
-  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / .28) 2px 3px), radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / .5)); }
-.cover .ini { text-shadow: 3px 0 rgb(255 20 70 / .45), -3px 0 rgb(0 210 255 / .4); }
-.cover .play { border-radius: 2px; background: rgb(0 0 0 / .55); }
-.cnote { border-left-color: var(--danger); border-radius: 0 3px 3px 0; }
-.cnote h3 { font-family: var(--mono); font-size: 19px; font-weight: 400; }
-.curate { border-radius: 4px; }
-dialog { border-radius: 4px !important; }
-.owner { border-radius: 4px; }
-.empty { border-radius: 6px; }
+  /* boxy broadcast controls with tape-deck labels */
+  .btn, .chip, .seg, .toggle { border-radius: 3px; }
+  .btn, .chip, .seg button { font-family: var(--mono); font-size: 21px; font-weight: 400; letter-spacing: .03em; text-transform: uppercase; }
+  .btn.sm { font-size: 19px; }
+  .chip span { font: 400 18px/1 var(--mono); }
+  .chip.tag { font-size: 19px; text-transform: lowercase; }
+  .search kbd { font-family: var(--mono); font-size: 17px; border-radius: 2px; }
+  input[type=text], input[type=search], input[type=url], input[type=number], input[type=password], select, textarea { border-radius: 3px; }
+  #count, .by, .cur, .todo, .st, .foot, .facts dt { font-family: var(--mono); letter-spacing: .02em; }
+  #count { font-size: 21px; }
+  .by { font-size: 19px; }
+  .cur { font-size: 19px; }
+  .st { font-size: 16px; font-weight: 400; border-radius: 2px; }
+  .todo { font-size: 18px; font-weight: 400; }
 
-@media (max-width: 520px) { .seg button { font-size: 17px; padding: 0 8px; white-space: nowrap; } .btn, .chip { font-size: 19px; } }
-@media (prefers-reduced-motion: reduce) { h1 { animation: none; } }
+  /* cards as tapes on a dark shelf */
+  .card, .fcard { border-radius: 4px; background: linear-gradient(180deg, #171a15, var(--paper)); }
+  .card:hover, .fcard:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 22px rgb(242 194 48 / .16); }
+  .cover { border-radius: 2px; filter: saturate(.55) contrast(1.12) brightness(.92); }
+  .cover::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / .28) 2px 3px), radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / .5)); }
+  .cover .ini { text-shadow: 3px 0 rgb(255 20 70 / .45), -3px 0 rgb(0 210 255 / .4); }
+  .cover .play { border-radius: 2px; background: rgb(0 0 0 / .55); }
+  .cnote { border-left-color: var(--danger); border-radius: 0 3px 3px 0; }
+  .cnote h3 { font-family: var(--mono); font-size: 19px; font-weight: 400; }
+  .curate { border-radius: 4px; }
+  dialog { border-radius: 4px !important; }
+  .owner { border-radius: 4px; }
+  .empty { border-radius: 6px; }
+
+  @media (max-width: 520px) { .seg button { font-size: 17px; padding: 0 8px; white-space: nowrap; } .btn, .chip { font-size: 19px; } }
+  @media (prefers-reduced-motion: reduce) { h1 { animation: none; } }
+}
+
+/* ===== Skin: Halcyon. Periwinkle and silver, calm and light; follows the device's light or dark setting ===== */
+:root[data-skin=halcyon] {
+  --bg: light-dark(#e9ebf6, #12142a); --paper: light-dark(#fafbff, #1b1e3a); --field: light-dark(#ffffff, #15182f);
+  --ink: light-dark(#1d2040, #eceefb); --muted: light-dark(#4f5577, #aeb4d6); --line: light-dark(rgb(45 50 110 / .18), rgb(200 205 255 / .18));
+  --accent: light-dark(#4a50c0, #b3b8ff); --on-accent: light-dark(#ffffff, #14173a);
+  --danger: light-dark(#a3224a, #ff9db0); --ok: light-dark(#1d6b4a, #93dcb8);
+  --sky: light-dark(#ccccff, #2a2e63);
+  --silver: light-dark(#a9adbd, #c6cad8);
+  --lift: light-dark(rgb(45 50 110 / .10), rgb(0 0 0 / .35));
+  --mono: var(--sans);
+}
+:where(:root[data-skin=halcyon]) {
+  body { background: linear-gradient(180deg, var(--sky), var(--bg) 460px) no-repeat var(--bg); }
+
+  .top { border-bottom: 0; background: linear-gradient(90deg, var(--silver), light-dark(#8f95e8, #b3b8ff) 50%, var(--silver)) bottom / 100% 3px no-repeat; }
+  h1 { font-size: clamp(30px, 6.2vw, 44px); font-weight: 600; font-stretch: 112%; letter-spacing: -.01em; line-height: 1.1; }
+  h2, .copy h2, .dhead h2, .fcard h3 { font-weight: 650; font-stretch: 105%; }
+  .copy h2 { font-size: clamp(28px, 4.4vw, 40px); }
+  .kpis b { font-weight: 600; font-stretch: 100%; font-size: 36px; }
+
+  .btn, .chip, .seg { border-color: color-mix(in oklab, var(--ink) 38%, transparent); }
+  .btn.primary, .chip.tag[aria-pressed=true] { border-color: var(--accent); }
+  .btn.danger { border-color: color-mix(in oklab, var(--danger) 70%, transparent); }
+  .btn.x { border-color: transparent; }
+  .chip { background: var(--paper); }
+  .chip.tag { background: transparent; }
+  .chip[aria-pressed=true] { background: var(--ink); border-color: var(--ink); }
+  .chip.tag[aria-pressed=true] { background: var(--accent); }
+  .seg { background: var(--paper); }
+  .seg button + button { border-left-color: var(--line); }
+  input[type=text], input[type=search], input[type=url], input[type=number], input[type=password], select, textarea { border-radius: 12px; }
+
+  .card, .fcard { border-radius: 18px; box-shadow: 0 6px 22px var(--lift); }
+  .card:hover, .fcard:hover { border-color: var(--accent); }
+  .open::after { border-radius: 18px; }
+  .cover { border-radius: 12px; }
+  .cover .ini { font-weight: 700; font-stretch: 90%; font-size: 34cqw; }
+  .queue li, .kpis div, .colist li, .curate, .owner, .toast { border-radius: 16px; }
+  .cnote { border-left-color: var(--silver); }
+  dialog { border-radius: 22px; }
+  dialog::backdrop { background: rgb(18 20 42 / .62); }
+
+  /* generated covers in the same family: periwinkle, indigo, sea and silver */
+  .p0 { --c1: #4a50c0; --c2: #8f95e8; }
+  .p1 { --c1: #5a5f86; --c2: #9ba0c4; }
+  .p2 { --c1: #2f6d8c; --c2: #7fb6d2; }
+  .p3 { --c1: #5b4a9e; --c2: #a596dd; }
+  .p4 { --c1: #2c3160; --c2: #5a60a8; }
+  .p5 { --c1: #c3c6d6; --c2: #eceef6; --t: #2c3160; --b: rgb(44 49 96 / .14); }
+  .p6 { --c1: #2b6478; --c2: #6fb0bd; }
+  .p7 { --c1: #6d7189; --c2: #a7abc0; }
+  .p8 { --c1: #3c57a8; --c2: #86a0e6; }
+  .p9 { --c1: #7468c4; --c2: #b9b0f0; }
+  .p10 { --c1: #3a78b0; --c2: #8fc3e8; }
+  .p11 { --c1: #1f2348; --c2: #4a50c0; }
+  .p12 { --c1: #b9bdf5; --c2: #dfe1ff; --t: #2c3160; --b: rgb(44 49 96 / .14); }
+  .p13 { --c1: #3d4163; --c2: #7a7fa6; }
+}

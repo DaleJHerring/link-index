@@ -16,7 +16,12 @@ const num = n => Number(n || 0).toLocaleString('en-US');
 const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
 const arr = v => Array.isArray(v) ? v : [];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DEFAULTS = { siteName: 'Link Index', tagline: 'Hand-picked videos, organized.', accent: '' };
+const DEFAULTS = { siteName: 'Link Index', tagline: 'Hand-picked videos, organized.', accent: '', skin: 'broadcast' };
+/* the looks app.css draws; accent is each one's own colour, for the colour picker to start from */
+const SKINS = {
+  broadcast: { name: 'Broadcast', hint: 'late-night TV', accent: '#f2c230' },
+  halcyon: { name: 'Halcyon', hint: 'periwinkle and silver, light or dark', accent: '#7f86e0' }
+};
 const PALETTES = 14;
 
 function hash(s) {
@@ -155,7 +160,8 @@ function normSettings(d) {
   return {
     siteName: String(d.siteName || '').trim() || DEFAULTS.siteName,
     tagline: d.tagline == null ? DEFAULTS.tagline : String(d.tagline),
-    accent: /^#[0-9a-f]{6}$/i.test(d.accent || '') ? String(d.accent).toLowerCase() : ''
+    accent: /^#[0-9a-f]{6}$/i.test(d.accent || '') ? String(d.accent).toLowerCase() : '',
+    skin: Object.hasOwn(SKINS, d.skin) ? d.skin : DEFAULTS.skin
   };
 }
 const LINK_FIELDS = ['url', 'provider', 'videoId', 'title', 'author', 'description', 'tags', 'collection', 'featured', 'series', 'watchOrder', 'seriesStatus', 'note'];
@@ -405,7 +411,7 @@ function DbStore(db) {
     async deleteCollection(id) { await serial('collections/' + id, () => db.doc('collections/' + id).delete()); },
     async saveSettings(s) {
       const n = normSettings(s);
-      await serial('meta/settings', () => db.doc('meta/settings').set({ siteName: n.siteName, tagline: n.tagline, accent: n.accent }));
+      await serial('meta/settings', () => db.doc('meta/settings').set({ siteName: n.siteName, tagline: n.tagline, accent: n.accent, skin: n.skin }));
     }
   };
 }
@@ -566,7 +572,10 @@ function applySettings() {
   tg.textContent = s.tagline;
   tg.hidden = !s.tagline;
   if (document.title !== s.siteName) document.title = s.siteName;
-  const r = document.documentElement.style;
+  // the server already put the saved skin on <html>; keep it until the real settings are here
+  const root = document.documentElement;
+  if (!root.dataset.skin || !(ui.loading || ui.error)) root.dataset.skin = s.skin;
+  const r = root.style;
   if (s.accent) { r.setProperty('--accent', s.accent); r.setProperty('--on-accent', onColor(s.accent)); }
   else { r.removeProperty('--accent'); r.removeProperty('--on-accent'); }
 }
@@ -990,8 +999,10 @@ function settingsView() {
     <div class="dhead"><h2 id="dlg-title">Settings</h2>${closeBtn}</div>
     <div class="field"><label for="s-name">Site name</label><input id="s-name" type="text" maxlength="60" value="${esc(s.siteName)}" required></div>
     <div class="field"><label for="s-tag">Tagline</label><input id="s-tag" type="text" maxlength="120" value="${esc(s.tagline)}"></div>
+    <div class="field"><label for="s-skin">Skin</label>
+      <select id="s-skin">${Object.entries(SKINS).map(([k, v]) => `<option value="${k}"${k === s.skin ? ' selected' : ''}>${esc(v.name)}: ${esc(v.hint)}</option>`).join('')}</select></div>
     <div class="field"><label for="s-accent">Accent colour</label>
-      <div class="inline"><input id="s-accent" type="color" value="${esc(s.accent || '#f2c230')}"><label class="check" for="s-def"><input id="s-def" type="checkbox"${s.accent ? '' : ' checked'}><span>Use the theme's own colour</span></label></div></div>
+      <div class="inline"><input id="s-accent" type="color" value="${esc(s.accent || SKINS[s.skin].accent)}"><label class="check" for="s-def"><input id="s-def" type="checkbox"${s.accent ? '' : ' checked'}><span>Use the skin's own colour</span></label></div></div>
     <p class="msg err" id="s-msg" role="alert"></p>
     <div class="acts"><button class="btn primary" type="submit" id="s-submit">Save settings</button><button class="btn" type="button" data-close>Cancel</button></div>
   </form>`;
@@ -1044,7 +1055,7 @@ function fillBars() { $$('#dlg .fill[data-w]').forEach(f => { f.style.width = f.
 
 async function saveSettings(form) {
   const btn = $('#s-submit');
-  const next = normSettings({ siteName: $('#s-name').value.trim(), tagline: $('#s-tag').value.trim(), accent: $('#s-def').checked ? '' : $('#s-accent').value });
+  const next = normSettings({ siteName: $('#s-name').value.trim(), tagline: $('#s-tag').value.trim(), accent: $('#s-def').checked ? '' : $('#s-accent').value, skin: $('#s-skin').value });
   if (!$('#s-name').value.trim()) { setMsg('s-msg', 'The site needs a name.'); $('#s-name').focus(); return; }
   if (!Object.keys(diff(data.settings, next)).length) { closeDialog(); return; }
   btn.disabled = true;

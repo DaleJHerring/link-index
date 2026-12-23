@@ -2,10 +2,14 @@ package io.github.dalejherring.linkindex.collection;
 
 import io.github.dalejherring.linkindex.ApiTestSupport;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.util.Map;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -13,10 +17,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class CollectionAndSettingsApiTest extends ApiTestSupport {
+
+    @Autowired JdbcTemplate sql;
 
     @Test
     void collectionsListInTheirOrder() throws Exception {
@@ -72,6 +79,7 @@ class CollectionAndSettingsApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.siteName").value("Link Index"))
                 .andExpect(jsonPath("$.tagline").value("Hand-picked videos, organized."))
                 .andExpect(jsonPath("$.accent").value(""))
+                .andExpect(jsonPath("$.skin").value("broadcast"))
                 .andExpect(jsonPath("$.id").doesNotExist());
     }
 
@@ -94,5 +102,51 @@ class CollectionAndSettingsApiTest extends ApiTestSupport {
                         .content(body(Map.of("siteName", "X", "tagline", "", "accent", "yellow"))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Accent must be a color like #ffcc00, or empty."));
+    }
+
+    @Test
+    void ownerPicksASkinAndThePageArrivesWearingIt() throws Exception {
+        mvc.perform(get("/")).andExpect(content().string(containsString("<html lang=\"en\" data-skin=\"broadcast\">")));
+        saveSettings(Map.of("siteName", "Index", "tagline", "", "accent", "", "skin", "halcyon"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.skin").value("halcyon"));
+        mvc.perform(get("/api/settings")).andExpect(jsonPath("$.skin").value("halcyon"));
+        for (String page : new String[]{"/", "/index.html"}) {
+            mvc.perform(get(page)).andExpect(status().isOk())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
+                    .andExpect(content().string(containsString("<html lang=\"en\" data-skin=\"halcyon\">")));
+        }
+    }
+
+    @Test
+    void savingWithoutASkinKeepsTheCurrentOne() throws Exception {
+        saveSettings(Map.of("siteName", "Index", "skin", "halcyon")).andExpect(status().isOk());
+        saveSettings(Map.of("siteName", "Renamed", "tagline", "", "accent", ""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.siteName").value("Renamed"))
+                .andExpect(jsonPath("$.skin").value("halcyon"));
+    }
+
+    @Test
+    void skinMustBeOneTheSiteHas() throws Exception {
+        for (String bad : new String[]{"neon", "", "halcyon\" onload=\"x"}) {
+            saveSettings(Map.of("siteName", "Index", "skin", bad))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.message").value("Skin must be broadcast or halcyon."));
+        }
+    }
+
+    @Test
+    void settingsSavedBeforeSkinsExistedReadAsBroadcast() throws Exception {
+        saveSettings(Map.of("siteName", "Old index")).andExpect(status().isOk());
+        sql.update("update settings set skin = null");  // what an upgraded database holds
+        mvc.perform(get("/api/settings"))
+                .andExpect(jsonPath("$.siteName").value("Old index"))
+                .andExpect(jsonPath("$.skin").value("broadcast"));
+    }
+
+    private ResultActions saveSettings(Map<String, ?> fields) throws Exception {
+        return mvc.perform(put("/api/settings").with(owner()).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(body(fields)));
     }
 }

@@ -22,7 +22,7 @@ $env:LINKINDEX_OWNER_PASSWORD = "choose-a-password"
 .\mvnw.cmd spring-boot:run
 ```
 
-Open http://localhost:8080. An empty database is filled with the 12 starter links. Nine videos found for gaps in the LOCAL58, Backrooms and Petscop series wait in the review queue (**Pending**) of new and existing databases alike, each with its watch order and note; check each one's channel there before approving it. Click **Edit mode** and sign in as `owner` with your password to manage links.
+Open http://localhost:8080. An empty database is filled with the 12 starter links. Sixteen videos that fill gaps in the LOCAL58, Backrooms and Petscop series wait in the review queue (**Pending**) of new and existing databases alike, each with its watch order and note; check each one's channel there before approving it. Click **Edit mode** and sign in as `owner` with your password to manage links.
 
 With no password set, the app makes one up and prints it in the log at startup.
 
@@ -32,7 +32,7 @@ With no password set, the app makes one up and prints it in the log at startup.
 ./mvnw test
 ```
 
-91 tests: URL parsing and tag rules, every API endpoint with MockMvc, review flags, the channel check, the YouTube lookup (MockRestServiceServer), the sign-in, lockout and permission rules, the starter catalog and series-gap candidates, and a real-HTTP run of the browser's sign-in flow.
+99 tests: URL parsing and tag rules, every API endpoint with MockMvc, review flags, the channel check, the YouTube lookup (MockRestServiceServer), the sign-in, lockout and permission rules, the starter catalog and series-gap candidates, the skin setting, visitor addresses behind CloudFront, and a real-HTTP run of the browser's sign-in flow.
 
 ## Who can do what
 
@@ -44,7 +44,7 @@ With no password set, the app makes one up and prints it in the log at startup.
 | See the pending and rejected queue | No (401) | Yes |
 | Edit, approve, reject, feature, delete links | No (401) | Yes |
 | Add, rename, reorder, delete collections | No (401) | Yes |
-| Change site name, tagline, accent | No (401) | Yes |
+| Change site name, tagline, accent, skin | No (401) | Yes |
 
 The owner signs in with a session cookie (`POST /api/auth/login`, form fields `username` and `password`) and signs out with `POST /api/auth/logout`. `GET /api/auth/me` answers `{"owner": true|false, "username": ...}`.
 
@@ -85,7 +85,8 @@ Link       = {id, url, provider: youtube|vimeo|other, videoId, title, author, de
               series, watchOrder (0 = none), seriesStatus: ongoing|complete|hiatus|standalone|"",
               note (max 500 chars), flags[], channelCheckedAt (null until checked)}
 Collection = {id, name, description, order}
-Settings   = {siteName, tagline, accent}
+Settings   = {siteName, tagline, accent, skin: broadcast|halcyon}
+             (a PUT without skin leaves it as it is)
 ```
 
 Errors are JSON: `{"error": "bad_request", "message": "Use a full address that starts with https://"}`. The front-end shows `message` as is.
@@ -96,16 +97,22 @@ Errors are JSON: `{"error": "bad_request", "message": "Use a full address that s
 src/main/java/io/github/dalejherring/linkindex/
   link/         Link entity, URL parsing, service, controller
   collection/   collections
-  settings/     site name, tagline, accent
+  settings/     site name, tagline, accent, skin
   security/     owner account, sign-in, CSRF, who-can-do-what rules
   seed/         loads the starter catalog into an empty database, and series-gap candidates into the review queue once
-  web/          health check, error format, ids
+  web/          the front-end page with its skin, health check, error format, ids, CloudFront headers
 src/main/resources/static/   the front-end (index.html, app.css, app.js)
 src/main/resources/seed/     starter catalog and series-gap candidates (seed.json)
+deploy/                      AWS template and the script that runs it
 ```
+
+## Skins
+
+**Settings > Skin** picks the site's look: `broadcast` (late-night TV, always dark) or `halcyon` (periwinkle and silver, light or dark to match the visitor's device). The accent colour works with both. To add a third: a block in `app.css` like Halcyon's, a line in `SKINS` in `app.js`, and its name in `SiteSettings.SKINS`.
 
 ## Docs
 
+- [Put it on AWS](docs/deploy-aws.md): one command from AWS CloudShell, what it costs, updates and backups.
 - [AWS Certified Developer – Associate (DVA-C03) study plan](docs/aws-dva-c03-study-plan.md): 13 weeks to mid-March 2027, hands-on labs built on this app, 65 daily drills.
 - [Hosting options](docs/hosting-options.md): what it costs to run this app and a .com domain, checked Dec 15, 2026.
 
@@ -124,4 +131,6 @@ src/main/resources/seed/     starter catalog and series-gap candidates (seed.jso
    ```
    The `prod` profile refuses to start without an owner password. It sends the session cookie over HTTPS only and trusts the proxy's `X-Forwarded-*` headers, so the sign-in limit sees each visitor's real address.
 
-See [Hosting options](docs/hosting-options.md) for where to run it.
+3. Behind Amazon CloudFront, also set `LINKINDEX_CLOUDFRONT=true`, and only when nothing else can reach the app: it then takes the visitor's address from CloudFront's header.
+
+[Put it on AWS](docs/deploy-aws.md) does all of this with one command. [Hosting options](docs/hosting-options.md) compares other places to run it.

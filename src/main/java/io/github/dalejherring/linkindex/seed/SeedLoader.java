@@ -41,7 +41,7 @@ public class SeedLoader implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(SeedLoader.class);
 
     record Seed(SeedSettings settings, List<SeedCollection> collections, List<SeedLink> links,
-                SeedCandidates candidates) {
+                List<SeedCandidates> candidates) {
     }
 
     record SeedSettings(String siteName, String tagline, String accent) {
@@ -89,7 +89,7 @@ public class SeedLoader implements ApplicationRunner {
             seed = json.readValue(in, Seed.class);
         }
         if (links.count() == 0) loadCatalog(seed);
-        if (seed.candidates() != null) loadCandidates(seed.candidates());
+        if (seed.candidates() != null) seed.candidates().forEach(this::loadCandidates);
     }
 
     private void loadCatalog(Seed seed) {
