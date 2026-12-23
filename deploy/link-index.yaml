@@ -1,0 +1,338 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Link Index on one small EC2 server: CloudFront gives it a free https address, the H2 database sits on
+  its own disk, and a private S3 bucket holds the app's jar and nightly database copies.
+  Run it with deploy/deploy.sh, which fills in the parameters.
+
+# How the pieces fit:
+#   visitor --https--> CloudFront --http--> EC2 :8080 (Spring Boot, prod profile) --> H2 file on /data
+# CloudFront reaches the server over plain http inside AWS, because a free cloudfront.net address leaves
+# the server with no certificate of its own. Nothing else can connect to it: the firewall rule lets in
+# CloudFront's addresses alone, and there is no SSH (use Session Manager).
+
+Parameters:
+  AmiId:
+    Type: AWS::EC2::Image::Id
+    Description: >-
+      Amazon Linux 2023, x86_64. deploy.sh looks up the newest one when it first creates the stack and
+      keeps it afterwards: a new value would replace the server while its disk is still attached.
+  CloudFrontPrefixList:
+    Type: String
+    AllowedPattern: "^pl-[0-9a-f]+$"
+    Description: This region's list of CloudFront addresses (com.amazonaws.global.cloudfront.origin-facing).
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro, t3.small]
+    Description: Both are covered by the AWS Free plan's credits.
+
+Conditions:
+  NorthVirginia: !Equals [!Ref "AWS::Region", us-east-1]
+
+Resources:
+  # ---------- network: one public subnet ----------
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/24
+      EnableDnsSupport: true
+      EnableDnsHostnames: true  # the server's public DNS name, CloudFront's origin, needs this
+      Tags: [{Key: Name, Value: !Ref "AWS::StackName"}]
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref InternetGateway
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.0.0/26
+      AvailabilityZone: !Select [0, !GetAZs ""]
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+  DefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties:
+      RouteTableId: !Ref Routes
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+  SubnetRoutes:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref Subnet
+      RouteTableId: !Ref Routes
+  Firewall:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Link Index, reachable from CloudFront only
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        # Keep this CloudFront-only: the app trusts the visitor address in CloudFront's header.
+        - Description: CloudFront
+          IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourcePrefixListId: !Ref CloudFrontPrefixList
+  # The address is on a network card made before the server, so it has one from its first boot.
+  NetworkCard:
+    Type: AWS::EC2::NetworkInterface
+    Properties:
+      SubnetId: !Ref Subnet
+      GroupSet: [!Ref Firewall]
+  Address:
+    Type: AWS::EC2::EIP
+    DependsOn: GatewayAttachment
+    Properties:
+      Domain: vpc
+  AddressOnCard:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt Address.AllocationId
+      NetworkInterfaceId: !Ref NetworkCard
+
+  # ---------- storage ----------
+  DataDisk:
+    Type: AWS::EC2::Volume
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      AvailabilityZone: !GetAtt Subnet.AvailabilityZone
+      Size: 4
+      VolumeType: gp3
+      Encrypted: true
+      Tags: [{Key: Name, Value: !Sub "${AWS::StackName}-data"}]
+  DataDiskAttachment:
+    Type: AWS::EC2::VolumeAttachment
+    Properties:
+      Device: /dev/sdf
+      InstanceId: !Ref Server
+      VolumeId: !Ref DataDisk
+  Bucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      VersioningConfiguration: {Status: Enabled}
+      LifecycleConfiguration:
+        Rules:
+          - Id: backups-for-30-days
+            Status: Enabled
+            Prefix: backups/
+            ExpirationInDays: 30
+            NoncurrentVersionExpiration: {NoncurrentDays: 1}
+          - Id: old-jars-for-30-days
+            Status: Enabled
+            Prefix: app/
+            NoncurrentVersionExpiration: {NoncurrentDays: 30}
+  BucketHttpsOnly:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt Bucket.Arn, !Sub "${Bucket.Arn}/*"]
+            Condition: {Bool: {"aws:SecureTransport": "false"}}
+
+  # ---------- server ----------
+  ServerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ec2.amazonaws.com}
+            Action: "sts:AssumeRole"
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"
+      Policies:
+        - PolicyName: link-index
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: "s3:GetObject"
+                Resource: !Sub "${Bucket.Arn}/app/*"
+              - Effect: Allow
+                Action: "s3:PutObject"
+                Resource: !Sub "${Bucket.Arn}/backups/*"
+              - Effect: Allow
+                Action: "ssm:GetParameter"
+                Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/${AWS::StackName}/owner-password-hash"
+  ServerProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref ServerRole]
+  Server:
+    Type: AWS::EC2::Instance
+    DependsOn: [DefaultRoute, SubnetRoutes, AddressOnCard]
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref ServerProfile
+      CreditSpecification: {CPUCredits: standard}  # never bill for extra CPU bursts
+      MetadataOptions: {HttpTokens: required}
+      NetworkInterfaces:
+        - DeviceIndex: "0"
+          NetworkInterfaceId: !Ref NetworkCard
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {VolumeSize: 8, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: !Ref "AWS::StackName"}]
+      # Runs once, on first boot. The service starts before deploy.sh has uploaded the jar, so it fails
+      # and tries again every 15 seconds until the jar and the password hash are both there.
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          dnf install -y java-21-amazon-corretto-headless
+
+          # 1 GB of swap: the server has 1 GB of memory
+          dd if=/dev/zero of=/swapfile bs=1M count=1024
+          chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+          echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+          # the data disk: format it only if it is blank
+          volume='${DataDisk}'
+          disk="/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${!volume//-/}"
+          until [ -e "$disk" ]; do sleep 2; done
+          blkid "$disk" || mkfs.xfs "$disk"
+          mkdir -p /data /opt/link-index
+          echo "$disk /data xfs defaults,nofail 0 2" >> /etc/fstab
+          systemctl daemon-reload
+          mount /data
+          useradd --system --no-create-home --shell /sbin/nologin linkindex
+          install -d -o linkindex -g linkindex -m 750 /data/db
+          chown -R linkindex:linkindex /data/db
+
+          cat > /usr/local/bin/link-index-fetch <<'EOF'
+          #!/bin/bash
+          # Before each start: the newest jar and the owner's password hash.
+          set -euo pipefail
+          export AWS_DEFAULT_REGION='${AWS::Region}'
+          jar=/opt/link-index/link-index.jar
+          if aws s3 cp --only-show-errors 's3://${Bucket}/app/link-index.jar' "$jar.new"; then mv "$jar.new" "$jar"; fi
+          [ -s "$jar" ]
+          hash=$(aws ssm get-parameter --name '/${AWS::StackName}/owner-password-hash' --with-decryption --query Parameter.Value --output text)
+          umask 077
+          printf 'LINKINDEX_OWNER_PASSWORD_HASH=%s\n' "$hash" > /run/link-index.env
+          EOF
+
+          cat > /usr/local/bin/link-index-backup <<'EOF'
+          #!/bin/bash
+          # Stops the app for a few seconds, because H2 keeps its file open, and copies the database to S3.
+          set -euo pipefail
+          export AWS_DEFAULT_REGION='${AWS::Region}'
+          copy=/data/linkindex-backup.mv.db.gz
+          trap 'systemctl start link-index' EXIT
+          systemctl stop link-index
+          gzip -c /data/db/linkindex.mv.db > "$copy"
+          systemctl start link-index
+          aws s3 cp --only-show-errors "$copy" "s3://${Bucket}/backups/linkindex-$(date -u +%F).mv.db.gz"
+          rm "$copy"
+          EOF
+          chmod 755 /usr/local/bin/link-index-fetch /usr/local/bin/link-index-backup
+
+          cat > /etc/systemd/system/link-index.service <<'EOF'
+          [Unit]
+          Description=Link Index
+          Wants=network-online.target
+          After=network-online.target
+          RequiresMountsFor=/data
+          StartLimitIntervalSec=0
+
+          [Service]
+          User=linkindex
+          WorkingDirectory=/data/db
+          Environment=SPRING_PROFILES_ACTIVE=prod LINKINDEX_CLOUDFRONT=true
+          Environment=LINKINDEX_DB_URL=jdbc:h2:file:/data/db/linkindex
+          EnvironmentFile=-/run/link-index.env
+          ExecStartPre=+/usr/local/bin/link-index-fetch
+          ExecStart=/usr/bin/java -Xmx384m -jar /opt/link-index/link-index.jar
+          SuccessExitStatus=143
+          Restart=always
+          RestartSec=15
+          NoNewPrivileges=true
+          PrivateTmp=true
+          ProtectSystem=strict
+          ProtectHome=true
+          ReadWritePaths=/data/db
+
+          [Install]
+          WantedBy=multi-user.target
+          EOF
+
+          cat > /etc/systemd/system/link-index-backup.service <<'EOF'
+          [Unit]
+          Description=Copy the Link Index database to S3
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/local/bin/link-index-backup
+          EOF
+
+          cat > /etc/systemd/system/link-index-backup.timer <<'EOF'
+          [Unit]
+          Description=Nightly Link Index backup
+          [Timer]
+          OnCalendar=*-*-* 09:00:00 UTC
+          Persistent=true
+          [Install]
+          WantedBy=timers.target
+          EOF
+
+          systemctl daemon-reload
+          systemctl enable --now link-index.service link-index-backup.timer
+
+  # ---------- public address ----------
+  Cdn:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: !Ref "AWS::StackName"
+        Enabled: true
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: server
+            DomainName: !Sub
+              - "ec2-${Dashed}.${Zone}.amazonaws.com"
+              - Dashed: !Join ["-", !Split [".", !Ref Address]]
+                Zone: !If [NorthVirginia, compute-1, !Sub "${AWS::Region}.compute"]
+            CustomOriginConfig: {OriginProtocolPolicy: http-only, HTTPPort: 8080}
+        DefaultCacheBehavior:
+          TargetOriginId: server
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+          Compress: true
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad          # AWS managed: CachingDisabled
+          OriginRequestPolicyId: 33f36d7e-f396-46d9-90e0-52428a34d9dc  # AWS managed: AllViewerAndCloudFrontHeaders-2022-06
+
+Outputs:
+  Url:
+    Description: The site's public address
+    Value: !Sub "https://${Cdn.DomainName}"
+  BucketName:
+    Description: Holds app/link-index.jar and backups/
+    Value: !Ref Bucket
+  ServerId:
+    Description: For Session Manager
+    Value: !Ref Server

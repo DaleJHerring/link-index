@@ -43,13 +43,13 @@ class SeedLoaderTest {
         assertThat(all).filteredOn(Link::isFeatured).hasSize(3);
 
         loader.run(new DefaultApplicationArguments());
-        assertThat(links.count()).isEqualTo(12 + 9);
+        assertThat(links.count()).isEqualTo(12 + 16);
     }
 
     @Test
     void theSeriesGapCandidatesWaitInTheReviewQueue() throws Exception {
         List<Link> queue = links.findByStatus(LinkStatus.PENDING);
-        assertThat(queue).hasSize(9);
+        assertThat(queue).hasSize(16);
         assertThat(queue).allMatch(l -> l.getProvider() == Provider.YOUTUBE);
         assertThat(queue).allMatch(l -> !l.isFeatured() && l.getChannelCheckedAt() == null);
         assertThat(queue).allMatch(l -> !l.getSeries().isBlank() && l.getWatchOrder() > 0);
@@ -58,7 +58,8 @@ class SeedLoaderTest {
         assertThat(queue.stream().map(l -> l.getSeries() + " " + l.getWatchOrder()).collect(Collectors.toSet()))
                 .containsExactlyInAnyOrder("LOCAL58 3", "LOCAL58 4",
                         "Backrooms (Kane Pixels) 1", "Backrooms (Kane Pixels) 2", "Backrooms (Kane Pixels) 3", "Backrooms (Kane Pixels) 4",
-                        "Petscop 1", "Petscop 2", "Petscop 3");
+                        "Petscop 1", "Petscop 2", "Petscop 3", "Petscop 4", "Petscop 5", "Petscop 6",
+                        "Petscop 7", "Petscop 8", "Petscop 9", "Petscop 10");
 
         // each candidate's channel is the one its series' approved parts come from
         Set<String> seriesChannels = links.findByStatus(LinkStatus.APPROVED).stream()
@@ -76,18 +77,35 @@ class SeedLoaderTest {
         links.findByStatus(LinkStatus.PENDING).forEach(links::delete);
         marks.deleteAll();
         loader.run(new DefaultApplicationArguments());
-        assertThat(links.findByStatus(LinkStatus.PENDING)).hasSize(9);
-        assertThat(links.count()).isEqualTo(21);
+        assertThat(links.findByStatus(LinkStatus.PENDING)).hasSize(16);
+        assertThat(links.count()).isEqualTo(28);
 
         // the owner deletes one; restarting doesn't bring it back
         links.deleteById("l-jh09uIN6tl0");
         loader.run(new DefaultApplicationArguments());
-        assertThat(links.findByStatus(LinkStatus.PENDING)).hasSize(8);
-        assertThat(marks.findAll()).singleElement().extracting("batch").isEqualTo("series-gaps-2026-12-16");
+        assertThat(links.findByStatus(LinkStatus.PENDING)).hasSize(15);
+        assertThat(marks.findAll()).extracting("batch")
+                .containsExactlyInAnyOrder("series-gaps-2026-12-16", "petscop-gaps-2026-12-23");
 
         // put the database back as the other tests expect it
         marks.deleteAll();
         loader.run(new DefaultApplicationArguments());
-        assertThat(links.findByStatus(LinkStatus.PENDING)).hasSize(9);
+        assertThat(links.findByStatus(LinkStatus.PENDING)).hasSize(16);
+    }
+
+    @Test
+    void aNewBatchReachesADatabaseThatAlreadyHasTheEarlierOne() throws Exception {
+        links.findByStatus(LinkStatus.PENDING).stream().filter(l -> l.getSeries().equals("Petscop") && l.getWatchOrder() > 3)
+                .forEach(links::delete);
+        marks.deleteById("petscop-gaps-2026-12-23");
+        links.deleteById("l-jh09uIN6tl0");  // rejected from the first batch: stays gone
+        loader.run(new DefaultApplicationArguments());
+        assertThat(links.findByStatus(LinkStatus.PENDING)).hasSize(15);
+        assertThat(links.existsById("l-RAM0bcJnijg")).isTrue();
+        assertThat(links.existsById("l-jh09uIN6tl0")).isFalse();
+
+        marks.deleteAll();
+        loader.run(new DefaultApplicationArguments());
+        assertThat(links.findByStatus(LinkStatus.PENDING)).hasSize(16);
     }
 }
